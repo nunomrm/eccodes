@@ -40,16 +40,16 @@ int main(int argc, char* argv[])
     else
         return 1;
 
-    ECCODES_ASSERT(filename);
+    Assert(filename);
     f = fopen(filename, "rb");
-    ECCODES_ASSERT(f);
+    Assert(f);
 
     stat(filename, &finfo);
     fsize = finfo.st_size;
 
     data = (unsigned char*)malloc(fsize);
     p    = data;
-    ECCODES_ASSERT(data);
+    Assert(data);
 
     if (fread(data, 1, fsize, f) != fsize) {
         perror(filename);

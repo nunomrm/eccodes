@@ -31,8 +31,6 @@ echo "Test: comparing the same files" >> $fLog
 echo "file: $gts_file" >> $fLog
 ${tools_dir}/gts_compare $gts_file $gts_file
 
-${tools_dir}/gts_compare -v -c totalLength $gts_file $gts_file > /dev/null
-
 #----------------------------------------------------
 # Test: comparing with skip
 #----------------------------------------------------
@@ -48,13 +46,17 @@ cat > $fRules<<EOF
 EOF
 ${tools_dir}/gts_filter -o $fGtsTmp $fRules $gts_file
 set +e
-${tools_dir}/gts_compare -v -f $gts_file $fGtsTmp
+${tools_dir}/gts_compare -v -d -f $gts_file $fGtsTmp
 status=$?
 set -e
 if [ $status -eq 0 ]; then
-   echo "ERROR: gts_compare should have failed if files are different" >&2
+   echo "gts_compare should have failed if files are different" >&2
    exit 1
 fi
+# The -d option should have created these two files
+[ -f error1_1.gts ]
+[ -f error2_1.gts ]
+rm -f error1_1.gts error2_1.gts
 
 #----------------------------------------------------
 # Test: comparing with and without the -b switch
@@ -67,7 +69,6 @@ set -e
 [ $status -eq 1 ]
 # Add correct blocklist
 ${tools_dir}/gts_compare -b GG $gts_file $fGtsTmp
-${tools_dir}/gts_compare -b CCCC,GG $gts_file $fGtsTmp
 
 #----------------------------------------------------
 # Compare using -c
@@ -81,13 +82,13 @@ ${tools_dir}/gts_compare -c theMessage $temp1 $temp2
 ${tools_dir}/gts_compare -c theMessage -a $temp1 $temp2
 
 set +e
-${tools_dir}/gts_compare -c ls:n $temp1 $temp2 > /dev/null
+${tools_dir}/gts_compare -c ls:n $temp1 $temp2
 status=$?
 set -e
 [ $status -eq 1 ]
 
 set +e
-${tools_dir}/gts_compare -c ls:n -a $temp1 $temp2 > /dev/null
+${tools_dir}/gts_compare -c ls:n -a $temp1 $temp2
 status=$?
 set -e
 [ $status -eq 1 ]

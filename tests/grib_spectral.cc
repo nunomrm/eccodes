@@ -31,21 +31,21 @@ int main(int argc, char* argv[])
     char packingType[50] = {0,};
     bool do_compare = true;
 
-    ECCODES_ASSERT(argc == 3);
+    Assert(argc == 3);
     in_filename = argv[1];
     out_filename = argv[2];
 
     printf("Opening file '%s'...\n", in_filename);
     fin = fopen(in_filename, "rb");
-    ECCODES_ASSERT(fin);
+    Assert(fin);
 
     h = grib_handle_new_from_file(0, fin, &err);
-    ECCODES_ASSERT(h);
-    ECCODES_ASSERT(!err);
+    Assert(h);
+    Assert(!err);
 
     len = sizeof(packingType);
     GRIB_CHECK(grib_get_string(h, "packingType", packingType, &len), 0);
-    ECCODES_ASSERT( STR_EQUAL(packingType, "spectral_complex") || STR_EQUAL(packingType, "spectral_simple") );
+    Assert( STR_EQUAL(packingType, "spectral_complex") || STR_EQUAL(packingType, "spectral_simple") );
 
     GRIB_CHECK(grib_set_long(h, "pentagonalResolutionParameterJ", MTRONC), 0);
     GRIB_CHECK(grib_set_long(h, "pentagonalResolutionParameterK", MTRONC), 0);
@@ -68,10 +68,9 @@ int main(int argc, char* argv[])
     // Write to a temporary GRIB file
     printf("Save to file '%s'...\n", out_filename);
     fout = fopen(out_filename, "wb");
-    if (!fout) return 1;
     GRIB_CHECK(grib_get_message(h, &buffer, &size), 0);
     if (fwrite(buffer, 1, size, fout) != size) {
-        ECCODES_ASSERT(!"Failed to write data");
+        Assert(!"Failed to write data");
     }
     fclose(fout);
 
@@ -105,8 +104,8 @@ int main(int argc, char* argv[])
     // Read in the saved GRIB file
     if (do_compare) {
         printf("Load values from saved file and compare....\n");
-        fin = fopen(out_filename, "rb"); ECCODES_ASSERT(fin);
-        h = grib_handle_new_from_file(0, fin, &err); ECCODES_ASSERT(h);
+        fin = fopen(out_filename, "rb"); Assert(fin);
+        h = grib_handle_new_from_file(0, fin, &err); Assert(h);
         GRIB_CHECK(grib_get_double_array(h, "values", zval, &len), 0);
         for (i = 0; i < ILCHAM; ++i) {
             const double diff = fabs(zval[i] - values[i]);

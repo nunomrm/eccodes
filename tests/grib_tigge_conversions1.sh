@@ -14,6 +14,8 @@
 
 . ./include.ctest.sh
 
+REDIRECT=/dev/null
+
 label="grib_tigge_conv1_test"
 dir="${data_dir}/tigge"
 temp1="temp.${label}.grib1_"

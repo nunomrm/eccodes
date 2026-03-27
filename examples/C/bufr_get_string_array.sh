@@ -11,7 +11,7 @@
 . ./include.ctest.sh
 
 # Define a common label for all the tmp files
-label="examples_c_bufr_get_string_array"
+label="bufr_get_string_array_test_c"
 
 # Define tmp file
 fTmp=${label}.tmp.txt

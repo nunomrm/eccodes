@@ -14,13 +14,16 @@ grib_option grib_options[] = {
     /*  {id, args, help}, on, command_line, value*/
     /*{"r",0,"Compare files in which the messages are not in the same order. This option is time expensive.\n",0,1,0},*/
     { "b:", 0, 0, 0, 1, 0 },
+    { "d", 0, "Write different messages on files\n", 0, 1, 0 },
     { "T:", 0, 0, 1, 0, "T" }, /* GTS */
     { "c:", 0, 0, 0, 1, 0 },
+    { "S:", "start", "First field to be processed.\n", 0, 1, 0 },
+    { "E:", "end", "Last field to be processed.\n", 0, 1, 0 },
     { "a", 0, "-c option modifier. The keys listed with the option -c will be added to the list of keys compared without -c.\n", 0, 1, 0 },
     /*{"R:",0,0,0,1,0},*/
     /*{"A:",0,0,0,1,0},*/
     { "w:", 0, 0, 0, 1, 0 },
-    { "f", 0, "Forcefully compare, do not stop after first difference.\n", 0, 1, 0 },
+    { "f", 0, 0, 0, 1, 0 },
     { "F", 0, 0, 1, 0, 0 },
     { "q", 0, 0, 1, 0, 0 },
     { "I", 0, 0, 1, 0, 0 },
@@ -79,16 +82,57 @@ int morein2             = 0;
 int listFromCommandLine = 0;
 int verbose             = 0;
 double tolerance_factor = 1;
+static int write_error  = 0;
+static int write_count  = 0;
 
 grib_handle* global_handle = NULL;
 int counter                = 0;
+int start                  = -1;
+int end                    = -1;
+
+
+static void write_message(grib_handle* h, const char* str)
+{
+    const void* m;
+    size_t s;
+    char fname[1024] = {0,};
+    FILE* fh = NULL;
+
+    grib_get_message(h, &m, &s);
+    snprintf(fname, 1024, "%s_%d.gts", str, write_count);
+
+    fh = fopen(fname, "w");
+    if (!fh) {
+        grib_context_log(h->context, (GRIB_LOG_ERROR) | (GRIB_LOG_PERROR),
+                         "Error opening %s", fname);
+        exit(GRIB_IO_PROBLEM);
+    }
+
+    if (fwrite(m, 1, s, fh) != s) {
+        grib_context_log(h->context, (GRIB_LOG_ERROR) | (GRIB_LOG_PERROR),
+                         "Error writing to %s", fname);
+        exit(GRIB_IO_PROBLEM);
+    }
+
+    fclose(fh);
+}
+
+static void write_messages(grib_handle* h1, grib_handle* h2)
+{
+    if (!write_error)
+        return;
+    write_count++;
+
+    write_message(h1, "error1");
+    write_message(h2, "error2");
+}
 
 static int blocklisted(const char* name)
 {
     grib_string_list* b = blocklist;
     if (!name) return 0;
     while (b) {
-        ECCODES_ASSERT(b->value);
+        Assert(b->value);
         if (!strcmp(name, b->value))
             return 1;
         b = b->next;
@@ -111,11 +155,21 @@ int grib_tool_init(grib_runtime_options* options)
     grib_context* context = grib_context_get_default();
 
     options->strict = 1;
+    if (grib_options_on("S:"))
+        start = atoi(grib_options_get_option("S:"));
+
+    if (grib_options_on("E:"))
+        end = atoi(grib_options_get_option("E:"));
 
     if (grib_options_on("f"))
         force = 1;
     else
         force = 0;
+
+    if (grib_options_on("d"))
+        write_error = 1;
+    else
+        write_error = 0;
 
     verbose = grib_options_on("v");
 
@@ -207,7 +261,8 @@ int grib_tool_new_handle_action(grib_runtime_options* options, grib_handle* h)
 
     if (!global_handle || err != GRIB_SUCCESS) {
         morein2++;
-        if (global_handle) grib_handle_delete(global_handle);
+        if (global_handle)
+            grib_handle_delete(global_handle);
         return 0;
     }
 
@@ -379,7 +434,7 @@ static int compare_values(const grib_runtime_options* options, grib_handle* h1, 
         save_error(c, name);
         return err;
     }
-    ECCODES_ASSERT(options->mode == MODE_GTS);
+    Assert(options->mode == MODE_GTS);
         /* TODO: Ignore missing values for keys in GTS. Not yet implemented */
         //isMissing1 = ((grib_is_missing(h1, name, &err1) == 1) && (err1 == 0)) ? 1 : 0;
         //isMissing2 = ((grib_is_missing(h2, name, &err2) == 1) && (err2 == 0)) ? 1 : 0;
@@ -482,6 +537,10 @@ static int compare_values(const grib_runtime_options* options, grib_handle* h1, 
                 return err2;
             break;
 
+        case GRIB_TYPE_DOUBLE:
+            Assert(!"GTS cannot contain keys of type DOUBLE");
+            break;
+
         case GRIB_TYPE_BYTES:
             // We do not want to compare the message itself
             return 0;
@@ -500,7 +559,7 @@ static int compare_values(const grib_runtime_options* options, grib_handle* h1, 
     return GRIB_SUCCESS;
 }
 
-static int compare_all_dump_keys(grib_handle* h1, grib_handle* h2, grib_runtime_options* options, int* pErr)
+static int compare_all_dump_keys(grib_handle* h1, grib_handle* h2, grib_runtime_options* options, int* err)
 {
     int ret                  = 0;
     const char* name         = NULL;
@@ -518,10 +577,11 @@ static int compare_all_dump_keys(grib_handle* h1, grib_handle* h2, grib_runtime_
 
         if (blocklisted(name))
             continue;
-        if (xa == NULL || (xa->flags_ & GRIB_ACCESSOR_FLAG_DUMP) == 0)
+        if (xa == NULL || (xa->flags & GRIB_ACCESSOR_FLAG_DUMP) == 0)
             continue;
         if (compare_values(options, h1, h2, name, GRIB_TYPE_UNDEFINED)) {
-            (*pErr)++;
+            err++;
+            write_messages(h1, h2);
             ret = 1;
         }
     }
@@ -554,6 +614,7 @@ static int compare_handles(grib_handle* h1, grib_handle* h2, grib_runtime_option
                         continue;
                     if (compare_values(options, h1, h2, name, GRIB_TYPE_UNDEFINED)) {
                         err++;
+                        write_messages(h1, h2);
                     }
                 }
                 grib_keys_iterator_delete(iter);
@@ -561,6 +622,7 @@ static int compare_handles(grib_handle* h1, grib_handle* h2, grib_runtime_option
             else {
                 if (compare_values(options, h1, h2, options->compare[i].name, options->compare[i].type))
                     err++;
+                write_messages(h1, h2);
             }
         }
     }
@@ -591,6 +653,7 @@ static int compare_handles(grib_handle* h1, grib_handle* h2, grib_runtime_option
                             continue;
                         if (compare_values(options, h1, h2, name, GRIB_TYPE_UNDEFINED)) {
                             err++;
+                            write_messages(h1, h2);
                             if (compare_all_dump_keys(h1, h2, options, &err)) {
                                 err++;
                             }
@@ -601,6 +664,7 @@ static int compare_handles(grib_handle* h1, grib_handle* h2, grib_runtime_option
                 else {
                     if (compare_values(options, h1, h2, options->compare[i].name, options->compare[i].type)) {
                         err++;
+                        write_messages(h1, h2);
                         if (compare_all_dump_keys(h1, h2, options, &err)) {
                             err++;
                         }

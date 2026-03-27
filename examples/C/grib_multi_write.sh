@@ -9,7 +9,7 @@
 
 . ./include.ctest.sh
 
-label="examples_c_grib_multi_write"
+label="grib_multi_write_c"
 tempGrib=temp.$label.grib
 tempText=temp.$label.txt
 

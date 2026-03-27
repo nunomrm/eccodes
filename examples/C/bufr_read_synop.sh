@@ -10,8 +10,9 @@
 
 . ./include.ctest.sh
 
+
 #Define a common label for all the tmp files
-label="examples_c_bufr_read_synop_test"
+label="bufr_read_synop_test_c"
 
 #Define tmp file
 fTmp=${label}".tmp.txt"

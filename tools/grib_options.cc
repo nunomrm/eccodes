@@ -38,8 +38,8 @@ static grib_options_help grib_options_help_list[] = {
       "\n\t\tSet all the data values to \"value\".\n" },
     { "e:", "tolerance", "\n\t\tOnly values whose difference is more than tolerance are considered different.\n" },
     { "f", 0, "Force. Force the execution not to fail on error.\n" },
-    { "F:", "format", "\n\t\tC-style format for floating-point values.\n" },
-    { "g", 0, "Copy GTS header.\n" },
+    { "F:", "format", "\n\t\tC style format for floating-point values.\n" },
+    { "g", 0, "Copy GTS header. \n" },
     { "G", 0, "GRIBEX compatibility mode.\n" },
     { "i:", "index",
       "\n\t\tData value corresponding to the given index is printed.\n" },
@@ -52,7 +52,7 @@ static grib_options_help grib_options_help_list[] = {
       "\n\t\tfile (file is used as mask. The closer point with mask value>=0.5 is printed)\n" },
     { "n:", "namespace",
       "\n\t\tAll the keys belonging to the given namespace are printed.\n" },
-    { "m", 0, "All the keys belonging to the 'mars' namespace are printed.\n" },
+    { "m", 0, "Mars keys are printed.\n" },
     { "o:", "output_file",
       "\n\t\tOutput is written to output_file."
       "\n\t\tIf an output file is required and -o is not used, the"
@@ -81,7 +81,7 @@ static grib_options_help grib_options_help_list[] = {
       "\n\t\tIn the value you can also use the forward-slash character '/' to specify an OR condition (i.e. a logical disjunction)"
       "\n\t\tNote: only one -w clause is allowed.\n" },
     { "v", 0, "Verbose.\n" },
-    { "7", 0, "Does not fail when the message has wrong length.\n" },
+    { "7", 0, "Does not fail when the message has wrong length\n" },
     { "A:", "absolute error\n",
       "\tCompare floating-point values using the absolute error as tolerance.\n\t\tDefault is absolute error=0\n" },
     { "C", 0, "C code mode. A C code program generating the message is dumped.\n" },
@@ -90,7 +90,7 @@ static grib_options_help grib_options_help_list[] = {
     { "M", 0, "Multi-field support off. Turn off support for multiple fields in a single GRIB message.\n" },
     { "O", 0, "Octet mode. WMO documentation style dump.\n" },
     { "P:", "key[:{s|d|i}],key[:{s|d|i}],...",
-      "\n\t\tSame as -p but adds the declared keys to the default list.\n" },
+      "\n\t\tAs -p adding the declared keys to the default list.\n" },
     { "R:", "key1=relative_error1,key2=relative_error2,...\n",
       "\tCompare floating-point values using the relative error as tolerance."
       "\n\t\tkey1=relative_error1 will compare key1 using relative_error1."
@@ -98,8 +98,8 @@ static grib_options_help grib_options_help_list[] = {
     { "S", 0,
       "Strict. Only messages matching all the constraints are copied to"
       "\n\t\tthe output file\n" },
-    { "T:", "T | B | A", "Message type. T->GTS, B->BUFR, A->Any (Experimental).\n\t\t\tThe input file is interpreted according to the message type.\n" },
-    { "V", 0, "Print version.\n" },
+    { "T:", "T | B | M | A", "Message type. T->GTS, B->BUFR, M->METAR (Experimental), A->Any (Experimental).\n\t\t\t\tThe input file is interpreted according to the message type.\n" },
+    { "V", 0, "Version.\n" },
     { "W:", "width", "\n\t\tMinimum width of each column in output. Default is 10.\n" },
     { "X:", "offset", "\n\t\tInput file offset in bytes. Processing of the input file will start from the given offset.\n" },
     { "x", 0, "Fast parsing option, only headers are loaded.\n" },
@@ -218,7 +218,7 @@ int grib_process_runtime_options(grib_context* context, int argc, char** argv, g
         options->headers_only = 0;
 
     if (grib_options_on("T:")) {
-        const char* x = grib_options_get_option("T:");
+        char* x = grib_options_get_option("T:");
         if (*x == 'T')
             options->mode = MODE_GTS;
         else if (*x == 'B')
@@ -426,7 +426,7 @@ const char* grib_options_get_help(const char* id)
 const char* grib_options_get_args(const char* id)
 {
     int i        = 0;
-    const char empty[] = "";
+    char empty[] = "";
     char msg[]   = "ERROR: help not found for option -";
     const size_t msize = sizeof(msg) + 3;
     char* err    = NULL;

@@ -1,13 +1,9 @@
 alias mars.number = perturbationNumber;
 
-if (edition == 2) {
-  if (MTG2Switch < 1) {
-    alias mars.step = stepRange;
-  } else {
-    alias mars.step = endStep;
-    alias mars.timespan = timespan;
-  }
-}
+alias mars.step = stepRange;
+
 # We need this because 'postProcessing' is defined later
-#meta ecpt_method sprintf("%s", postProcessing) : no_copy;
-#alias mars.method = ecpt_method;
+meta ecpt_model sprintf("%s", postProcessing) : no_copy;
+alias mars.model = ecpt_model;
+
+

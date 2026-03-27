@@ -48,7 +48,7 @@
 	 parameterNumber = 195 ;
 	}
 #Convective precipitation rate
-'cpr' = {
+'cprat' = {
 	 discipline = 0 ;
 	 parameterCategory = 1 ;
 	 parameterNumber = 196 ;
@@ -143,14 +143,14 @@
 	 parameterCategory = 3 ;
 	 parameterNumber = 193 ;
 	}
-#Instantaneous eastward gravity wave surface stress
-'iegwss' = {
+#Zonal flux of gravity wave stress
+'u-gwd' = {
 	 discipline = 0 ;
 	 parameterCategory = 3 ;
 	 parameterNumber = 194 ;
 	}
-#Instantaneous northward gravity wave surface stress
-'ingwss' = {
+#Meridional flux of gravity wave stress
+'v-gwd' = {
 	 discipline = 0 ;
 	 parameterCategory = 3 ;
 	 parameterNumber = 195 ;
@@ -161,14 +161,14 @@
 	 parameterCategory = 3 ;
 	 parameterNumber = 197 ;
 	}
-#Surface downward short-wave radiation flux
-'sdswrf' = {
+#Downward short-wave radiation flux
+'dswrf' = {
 	 discipline = 0 ;
 	 parameterCategory = 4 ;
 	 parameterNumber = 192 ;
 	}
-#Surface upward short-wave radiation flux
-'suswrf' = {
+#Upward short-wave radiation flux
+'uswrf' = {
 	 discipline = 0 ;
 	 parameterCategory = 4 ;
 	 parameterNumber = 193 ;
@@ -179,14 +179,14 @@
 	 parameterCategory = 7 ;
 	 parameterNumber = 196 ;
 	}
-#Surface downward long-wave radiation flux
-'sdlwrf' = {
+#Downward long-wave radiation flux
+'dlwrf' = {
 	 discipline = 0 ;
 	 parameterCategory = 5 ;
 	 parameterNumber = 192 ;
 	}
-#Surface upward long-wave radiation flux
-'sulwrf' = {
+#Upward long-wave radiation flux
+'ulwrf' = {
 	 discipline = 0 ;
 	 parameterCategory = 5 ;
 	 parameterNumber = 193 ;

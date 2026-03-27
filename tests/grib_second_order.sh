@@ -10,18 +10,10 @@
 
 . ./include.ctest.sh
 
+workdir=`pwd`
 REDIRECT=/dev/null
 label="grib_second_order_test"
 tempText=temp.$label.txt
-tempGrib1=temp.$label.grib1
-
-# Cannot use plain diff. We need to compare FLOAT NUMBERS with a tolerance.
-# Decide if we have the numdiff commandline utility
-NUMDIFF_CMD="numdiff"
-USE_NUMDIFF=0
-if command -v $NUMDIFF_CMD >/dev/null 2>&1; then
-    USE_NUMDIFF=1
-fi
 
 cd ${data_dir}
 
@@ -91,13 +83,6 @@ test_data
 # See GRIB-147
 ${tools_dir}/grib_dump second_ord_rbr.grib1 > $REDIRECT
 
-# ECC-2111
-# Convert grid_second_order_row_by_row to grid_simple
-${tools_dir}/grib_set -r -s packingType=grid_simple second_ord_rbr.grib1 $tempGrib1
-grib_check_key_equals $tempGrib1 packingType grid_simple
-${tools_dir}/grib_compare -c data:n second_ord_rbr.grib1 $tempGrib1
-rm -f $tempGrib1
-
 # Test nearest neighbour on second order with a bitmap
 # GRIB-541
 sec_ord_bmp=sec_ord_bmp.$$.grib1
@@ -109,24 +94,21 @@ grib_check_key_equals $sec_ord_bmp accuracy 4
 nums=`${tools_dir}/grib_get -p numberOfDataPoints,numberOfCodedValues,numberOfMissing $sec_ord_bmp`
 [ "$nums" = "5969 4 5965" ]
 
-if [ $HAVE_GEOGRAPHY -eq 1 ]; then
-    mvalue=88888
-    res=`${tools_dir}/grib_get -s missingValue=$mvalue -l 33,88.5 $sec_ord_bmp`
-    [ "$res" = "$mvalue 5.51552 $mvalue $mvalue " ]
+res=`${tools_dir}/grib_get -l 33,88.5 $sec_ord_bmp`
+[ "$res" = "9999 5.51552 9999 9999 " ]
 
-    res=`${tools_dir}/grib_get -s missingValue=$mvalue -l 30,90.0 $sec_ord_bmp`
-    [ "$res" = "5.26552 $mvalue $mvalue $mvalue " ]
+res=`${tools_dir}/grib_get -l 30,90.0 $sec_ord_bmp`
+[ "$res" = "5.26552 9999 9999 9999 " ]
 
-    res=`${tools_dir}/grib_get -s missingValue=$mvalue -l 28.5,87 $sec_ord_bmp`
-    [ "$res" = "$mvalue 2.51552 $mvalue $mvalue " ]
+res=`${tools_dir}/grib_get -l 28.5,87 $sec_ord_bmp`
+[ "$res" = "9999 2.51552 9999 9999 " ]
 
-    res=`${tools_dir}/grib_get -s missingValue=$mvalue -l 28.5,90 $sec_ord_bmp`
-    [ "$res" = "3.51552 $mvalue 5.26552 $mvalue " ]
+res=`${tools_dir}/grib_get -l 28.5,90 $sec_ord_bmp`
+[ "$res" = "3.51552 9999 5.26552 9999 " ]
 
-    # GRIB-203 nearest on M-F second order boustrophedonic
-    res=`${tools_dir}/grib_get -w count=1 -l 0,0,1 lfpw.grib1`
-    [ "$res" = "20563.4  " ]
-fi
+# GRIB-203 nearest on M-F second order boustrophedonic
+res=`${tools_dir}/grib_get -w count=1 -l 0,0,1 lfpw.grib1`
+[ "$res" = "20563.4  " ]
 
 # Unpack/pack test for second order grib1 data
 # --------------------------------------------
@@ -142,9 +124,7 @@ for f1 in $g1files; do
     ${tools_dir}/grib_copy -r $f1 $temp1
     ${tools_dir}/grib_get -n statistics $f1    > $temp_stat1
     ${tools_dir}/grib_get -n statistics $temp1 > $temp_stat2
-    if [ $USE_NUMDIFF -eq 1 ]; then
-        $NUMDIFF_CMD $temp_stat1 $temp_stat2
-    fi
+    perl ${test_dir}/number_compare.pl $temp_stat1 $temp_stat2
 done
 
 # GRIB-883
@@ -216,11 +196,10 @@ set -e
 [ $status -ne 0 ]
 grep -q "Not implemented" $tempText
 
-if [ $HAVE_GEOGRAPHY -eq 1 ]; then
-    ${tools_dir}/grib_get_data $temp1 > $REDIRECT
-    ${tools_dir}/grib_ls -l46,1 $temp1 > $REDIRECT
-    ${tools_dir}/grib_ls -j -l46,1,1 $temp1 > $REDIRECT
-fi
+${tools_dir}/grib_get_data $temp1 > $REDIRECT
+${tools_dir}/grib_ls -l46,1 $temp1 > $REDIRECT
+${tools_dir}/grib_ls -j -l46,1,1 $temp1 > $REDIRECT
+
 
 # Encoding
 input=second_ord_rbr.grib1
@@ -228,30 +207,6 @@ ${tools_dir}/grib_set -s scaleValuesBy=1.01 $input $temp1
 ${tools_dir}/grib_dump $temp1
 grib_check_key_equals $temp1 packingType grid_second_order
 
-# ECC-1986: GRIB1: Setting field values in second order packing
-cat > $tempFilt<<EOF
-  if (count==1) {
-    # min = 19074.9, max = 20717.6
-    assert( min < 20000 );
-    set offsetValuesBy = 1000.0;
-    assert( min > 20000 );
-  }
-EOF
-input=lfpw.grib1
-${tools_dir}/grib_filter $tempFilt $input
-
-# Local entries in table 5.0
-# ---------------------------
-latestOfficial=$( ${tools_dir}/grib_get -p tablesVersionLatestOfficial $ECCODES_SAMPLES_PATH/GRIB2.tmpl )
-for drtn in 50001 50002; do
-    ${tools_dir}/grib_set -r -s tablesVersion=$latestOfficial,dataRepresentationTemplateNumber=$drtn sample.grib2 $temp1
-    ${tools_dir}/grib_dump -O -p section_5 $temp1 > $temp2
-    grep -q "dataRepresentationTemplateNumber = $drtn .*Second order packing.*/5.0.table" $temp2
-done
-
-# ${tools_dir}/grib_set -r -s tablesVersion=$latestOfficial,dataRepresentationTemplateNumber=50001 sample.grib2 $temp1
-# ${tools_dir}/grib_dump -O -p section_5 $temp1 > $temp2
-# grep -q "dataRepresentationTemplateNumber = 50001 .*Second order packing.*/5.0.table" $temp2
 
 # Clean up
 rm -f $temp_stat1 $temp_stat2

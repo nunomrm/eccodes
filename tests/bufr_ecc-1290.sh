@@ -10,20 +10,15 @@
 
 . ./include.ctest.sh
 
-# ---------------------------------------------------------------------
-# This is the test for JIRA issue ECC-1290
-# BUFR: Key spectralWaveDensity decoded incorrectly
-# ---------------------------------------------------------------------
-
 label="bufr_ecc-1290_test"
-
-tempFilt=temp.${label}.filter
+temp=temp.$label
+tempRules=temp.${label}.filter
 tempBufr=temp.${label}.bufr
 
 sample_bufr4=$ECCODES_SAMPLES_PATH/BUFR4.tmpl
 
 # Sequence 315010 will give spectralWaveDensity a bit width of 38
-cat > $tempFilt << EOF
+cat > $tempRules << EOF
  set masterTablesVersionNumber=33;
  set localTablesVersionNumber=0;
  set observedData=1;
@@ -34,8 +29,8 @@ cat > $tempFilt << EOF
  write;
 EOF
 
-${tools_dir}/codes_bufr_filter -o $tempBufr $tempFilt $sample_bufr4
+${tools_dir}/codes_bufr_filter -o $tempBufr $tempRules $sample_bufr4
 val=`${tools_dir}/bufr_get -s unpack=1 -p spectralWaveDensity $tempBufr`
 [ "$val" = "6.66" ]
 
-rm -f $tempBufr $tempFilt
+rm -f $tempBufr $tempRules

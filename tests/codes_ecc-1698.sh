@@ -10,10 +10,7 @@
 
 . ./include.ctest.sh
 
-# ---------------------------------------------------------------------
-# This is the test for JIRA issue ECC-1698
-# Format specifier keys for converting a number (float or int) into a string
-# ---------------------------------------------------------------------
+REDIRECT=/dev/null
 
 label="codes_ecc-1698_test"
 tempGrib=temp.$label.grib

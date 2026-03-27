@@ -4,4 +4,3 @@ unalias mars.date;
 unalias mars.time;
 unalias mars.step;
 unalias mars.domain;
-unalias mars.timespan;

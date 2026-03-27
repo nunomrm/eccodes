@@ -29,7 +29,7 @@ cd $tables_dir
 highest_num=`ls -1d [0-9]* | sort -rn | sed 1q`
 latest=`${tools_dir}/grib_get -p tablesVersionLatest $sample2`
 if [ "$latest" != "$highest_num" ]; then
-    echo "ERROR: The GRIB2 key tablesVersionLatest = $latest but the highest number in $tables_dir is $highest_num"
+    echo "The GRIB2 key tablesVersionLatest = $latest but the highest number in $tables_dir is $highest_num"
     exit 1
 fi
 
@@ -42,12 +42,12 @@ grep -q "Version implemented on" $tempText
 rm -f $tempText
 
 
-# grib1 to grib2 conversion should set the version to tablesVersionMTG2Switch (not the highest)
+# Also grib1 to grib2 conversion should set the official version, not the highest
 ${tools_dir}/grib_set -s edition=2 $sample1 $temp
 tablesVersion=`${tools_dir}/grib_get -p tablesVersion $temp`
-tvPreMtg2=`${tools_dir}/grib_get -p tablesVersionMTG2Switch $temp`
-if [ "$tablesVersion" != "$tvPreMtg2" ]; then
-    echo "ERROR: After conversion to GRIB2, tablesVersion=$tablesVersion. Should be $tvPreMtg2"
+latestOfficial=`${tools_dir}/grib_get -p tablesVersionLatestOfficial $temp`
+if [ "$tablesVersion" != "$latestOfficial" ]; then
+    echo "After conversion to GRIB2, tablesVersion=$tablesVersion. Should be $latestOfficial"
     exit 1
 fi
 
@@ -62,6 +62,7 @@ ${tools_dir}/grib_filter $tempFilt $sample2 > $tempText 2>&1
 status=$?
 set -e
 [ $status -ne 0 ]
+cat $tempText
 grep -q "Definition files version .* is greater than engine version" $tempText
 
 rm -f $tempFilt $temp $tempText

@@ -9,10 +9,6 @@
 
 . ./include.ctest.sh
 
-if [ $HAVE_GEOGRAPHY -eq 0 ]; then
-    exit 0
-fi
-
 # Define a common label for all the tmp files
 label="grib_lambert_conformal_test"
 tempFilt="temp.${label}.filt"
@@ -43,7 +39,7 @@ EOF
 # Use filter on input to create a new Lambert conformal GRIB
 ${tools_dir}/grib_filter -o $tempGrib $tempFilt $input
 if [ ! -f "$tempGrib" ]; then
-   echo 'ERROR: Failed to create output GRIB from filter' >&2
+   echo 'Failed to create output GRIB from filter' >&2
    exit 1
 fi
 # Invoke Geoiterator on the newly created GRIB file
@@ -74,7 +70,7 @@ EOF
 # Use this filter and the input GRIB to create a new GRIB
 ${tools_dir}/grib_filter -o $tempGrib $tempFilt $input
 if [ ! -f "$tempGrib" ]; then
-   echo 'ERROR: Failed to create output GRIB from filter' >&2
+   echo 'Failed to create output GRIB from filter' >&2
    exit 1
 fi
 grib_check_key_equals $tempGrib 'earthIsOblate,earthMinorAxisInMetres,earthMajorAxisInMetres' '1 6356775 6378160'
@@ -84,25 +80,6 @@ ${tools_dir}/grib_get_data $tempGrib > $tempOut
 
 # Nearest neighbour on the oblate lambert GRIB
 ${tools_dir}/grib_ls -l 40.44,353.56 $tempGrib
-
-
-# Error conditions
-# ----------------
-set +e
-${tools_dir}/grib_get_data -s Latin1=5000,Latin2=-5000 $tempGrib > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "Cannot have equal latitudes for standard parallels on opposite sides of equator" $tempOut
-
-
-set +e
-${tools_dir}/grib_get_data -s Ni=8 $tempGrib > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "Wrong number of points" $tempOut
-
 
 
 # Clean up

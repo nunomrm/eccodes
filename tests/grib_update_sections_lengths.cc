@@ -27,10 +27,10 @@ int main(int argc, char* argv[])
     oufile = argv[2];
 
     inf = fopen(infile, "rb");
-    ECCODES_ASSERT(inf);
+    Assert(inf);
 
     ouf = fopen(oufile, "wb");
-    ECCODES_ASSERT(ouf);
+    Assert(ouf);
 
     while ((h = grib_handle_new_from_file(0, inf, &err)) != NULL) {
         grib_update_sections_lengths(h);

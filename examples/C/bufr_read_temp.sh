@@ -10,8 +10,9 @@
 
 . ./include.ctest.sh
 
+
 #Define a common label for all the tmp files
-label="examples_c_bufr_read_temp"
+label="bufr_read_temp_c"
 
 #Define tmp file
 fTmp=${label}.tmp.txt

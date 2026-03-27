@@ -8,11 +8,12 @@
 # virtue of its status as an intergovernmental organisation nor does it submit to any jurisdiction.
 #
 
+set -x
 . ./include.ctest.sh
 
 
 # Define a common label for all the tmp files
-label="examples_c_bufr_keys_iterator"
+label="bufr_keys_iterator_test_c"
 
 # Define tmp file
 fTmp=${label}".tmp.txt"

@@ -9,7 +9,6 @@
  */
 
 #include "grib_tools.h"
-#include "grib_dumper_factory.h"
 
 grib_option grib_options[] = {
     /*  {id, args, help}, on, command_line, value*/
@@ -127,7 +126,7 @@ int grib_tool_new_file_action(grib_runtime_options* options, grib_tools_file* fi
     if (json)
         return 0;
 
-    ECCODES_ASSERT(file);
+    Assert(file);
     exit_if_input_is_directory(tool_name, file->name);
 
     snprintf(tmp, sizeof(tmp), "FILE: %s ", options->current_infile->name);
@@ -154,7 +153,6 @@ int grib_tool_new_file_action(grib_runtime_options* options, grib_tools_file* fi
          * are more index files */
         options->fail = 0;
         options->skip_all = 1; /* ECC-1516 */
-        file->handle_count = 1; // Suppress error "No messages found in ..."
     }
 
     return 0;

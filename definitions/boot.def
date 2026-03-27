@@ -12,13 +12,14 @@ constant internalVersion=30 : hidden;
 meta checkInternalVersion check_internal_version(internalVersion) : hidden;
 
 # ECC-806: Local concepts precedence order
-preferLocalConceptsEnvVar = getenv("ECCODES_GRIB_PREFER_LOCAL_CONCEPTS","0") : hidden;
-transient preferLocalConcepts = preferLocalConceptsEnvVar : hidden;
+transient preferLocalConcepts = 0 : hidden;
 
 constant defaultTypeOfLevel="unknown" : hidden;
 
 gribDataQualityChecks = getenv("ECCODES_GRIB_DATA_QUALITY_CHECKS","0") : hidden;
-template GRIB_LIMITS "param_limits.def";
+if (gribDataQualityChecks) {
+  template LIMITS "param_limits.def";
+}
 
 # GRIBEX special boustrophedonic mode. See GRIB-472
 # If the environment variable is not defined, the key will be 0
@@ -31,9 +32,6 @@ transient truncateLaplacian=0 : hidden;
 constant marsDir="mars" : no_copy,hidden;
 constant present=1 : hidden;
 # alias epsStatistics=zero : hidden;
-
-# Temporary
-transient expandBoundingBox = 1 : hidden;
 
 constant defaultParameter = 0 : hidden;
 constant defaultName="unknown" :hidden;
@@ -125,5 +123,3 @@ if(kindOfProduct == `WRAP`){
  constant WRAPstr="WRAP";
  alias ls.identifier=WRAPstr;
 }
-
-include "boot_extra.def";

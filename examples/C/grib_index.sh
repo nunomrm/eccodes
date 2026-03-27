@@ -9,7 +9,7 @@
 
 . ./include.ctest.sh
 
-label="examples_c_grib_index"
+label="grib_index_c"
 tempIndex=temp.$label.idx
 tempText=temp.$label.txt
 

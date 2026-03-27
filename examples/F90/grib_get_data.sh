@@ -9,8 +9,4 @@
 
 . ./include.ctest.sh
 
-if [ $HAVE_GEOGRAPHY -eq 0 ]; then
-    exit 0
-fi
-
-${examples_dir}/f_grib_get_data > /dev/null
+${examples_dir}/eccodes_f_grib_get_data > /dev/null

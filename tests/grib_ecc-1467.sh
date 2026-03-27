@@ -8,12 +8,9 @@
 # virtue of its status as an intergovernmental organisation nor does it submit to any jurisdiction.
 #
 
-. ./include.ctest.sh
+# ECC-1467: Support data values array decoded as "floats" (single-precision)
 
-# ---------------------------------------------------------------------
-# This is the test for JIRA issue ECC-1467
-# Support data values array decoded as "floats" (single-precision)
-# ---------------------------------------------------------------------
+. ./include.ctest.sh
 
 # Constant fields
 gfiles="constant_field.grib1" # grid_simple, edition=1

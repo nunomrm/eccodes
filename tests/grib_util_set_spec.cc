@@ -30,7 +30,7 @@ static int get_packing_type_code(const char* packingType)
     else if (STR_EQUAL(packingType, "grid_complex"))
         return GRIB_UTIL_PACKING_TYPE_GRID_COMPLEX;
 
-    ECCODES_ASSERT(!"Invalid packingType");
+    Assert(!"Invalid packingType");
     return result;
 }
 
@@ -53,20 +53,20 @@ static void test_reduced_gg(int remove_local_def, int edition, const char* packi
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
 
-    ECCODES_ASSERT(input_filename);
+    Assert(input_filename);
     in = fopen(input_filename, "rb");
-    ECCODES_ASSERT(in);
+    Assert(in);
     handle = grib_handle_new_from_file(0, in, &err);
-    ECCODES_ASSERT(handle);
+    Assert(handle);
 
     CODES_CHECK(grib_get_string(handle, "gridType", gridType, &slen), 0);
     if (!STR_EQUAL(gridType, "reduced_gg")) {
         grib_handle_delete(handle);
         return;
     }
-    ECCODES_ASSERT(output_filename);
+    Assert(output_filename);
     out = fopen(output_filename, "wb");
-    ECCODES_ASSERT(out);
+    Assert(out);
 
     CODES_CHECK(grib_get_size(handle, "values", &inlen), 0);
     values = (double*)malloc(sizeof(double) * inlen);
@@ -84,7 +84,7 @@ static void test_reduced_gg(int remove_local_def, int edition, const char* packi
     outlen                                  = inlen;
     spec.iDirectionIncrementInDegrees       = 1.5;
     spec.jDirectionIncrementInDegrees       = 1.5;
-    spec.latitudeOfFirstGridPointInDegrees  = 87.863799;
+    spec.latitudeOfFirstGridPointInDegrees  = 87.8637991;
     spec.longitudeOfFirstGridPointInDegrees = 0.0;
     spec.latitudeOfLastGridPointInDegrees   = -spec.latitudeOfFirstGridPointInDegrees;
     spec.longitudeOfLastGridPointInDegrees  = 357.187500;
@@ -99,11 +99,12 @@ static void test_reduced_gg(int remove_local_def, int edition, const char* packi
     else
         packing_spec.packing  = GRIB_UTIL_PACKING_SAME_AS_INPUT;
 
-    // Extra settings
+    /*Extra settings
     packing_spec.extra_settings_count++;
     packing_spec.extra_settings[0].type = GRIB_TYPE_LONG;
-    packing_spec.extra_settings[0].name = "year";
-    packing_spec.extra_settings[0].long_value = 1936;
+    packing_spec.extra_settings[0].name = "expandBoundingBox";
+    packing_spec.extra_settings[0].long_value = 1;
+    */
 
     finalh = grib_util_set_spec(
         handle,
@@ -113,29 +114,29 @@ static void test_reduced_gg(int remove_local_def, int edition, const char* packi
         values,
         outlen,
         &err);
-    ECCODES_ASSERT(finalh);
-    ECCODES_ASSERT(err == 0);
+    Assert(finalh);
+    Assert(err == 0);
 
     /* Try some invalid inputs and check it is handled */
     {
         grib_handle* h2      = 0;
         packing_spec.accuracy = 999;
         h2                    = grib_util_set_spec(handle, &spec, &packing_spec, set_spec_flags, values, outlen, &err);
-        ECCODES_ASSERT(err == GRIB_INTERNAL_ERROR);
-        ECCODES_ASSERT(!h2);
+        Assert(err == GRIB_INTERNAL_ERROR);
+        Assert(!h2);
         if (h2) exit(1);
 #ifdef INFINITY
         packing_spec.accuracy = GRIB_UTIL_ACCURACY_USE_PROVIDED_BITS_PER_VALUES;
         values[0]             = INFINITY;
         h2                    = grib_util_set_spec(handle, &spec, &packing_spec, set_spec_flags, values, outlen, &err);
-        ECCODES_ASSERT(err == GRIB_ENCODING_ERROR);
-        ECCODES_ASSERT(!h2);
+        Assert(err == GRIB_ENCODING_ERROR);
+        Assert(!h2);
         if (h2) exit(1);
 
         values[0]             = -INFINITY;
         h2                    = grib_util_set_spec(handle, &spec, &packing_spec, set_spec_flags, values, outlen, &err);
-        ECCODES_ASSERT(err == GRIB_ENCODING_ERROR);
-        ECCODES_ASSERT(!h2);
+        Assert(err == GRIB_ENCODING_ERROR);
+        Assert(!h2);
         if (h2) exit(1);
 #endif
     }
@@ -145,7 +146,7 @@ static void test_reduced_gg(int remove_local_def, int edition, const char* packi
     CODES_CHECK(codes_check_message_header(buffer, size, PRODUCT_GRIB), 0);
     CODES_CHECK(codes_check_message_footer(buffer, size, PRODUCT_GRIB), 0);
     if (fwrite(buffer, 1, size, out) != size) {
-        ECCODES_ASSERT(0);
+        Assert(0);
     }
     grib_handle_delete(handle);
     grib_handle_delete(finalh);
@@ -175,11 +176,11 @@ static void test_regular_ll(int remove_local_def, int edition, const char* packi
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
 
-    ECCODES_ASSERT(input_filename);
+    Assert(input_filename);
     in = fopen(input_filename, "rb");
-    ECCODES_ASSERT(in);
+    Assert(in);
     handle = grib_handle_new_from_file(0, in, &err);
-    ECCODES_ASSERT(handle);
+    Assert(handle);
 
     CODES_CHECK(grib_get_long(handle, "edition", &input_edition), 0);
 
@@ -188,9 +189,9 @@ static void test_regular_ll(int remove_local_def, int edition, const char* packi
         grib_handle_delete(handle);
         return;
     }
-    ECCODES_ASSERT(output_filename);
+    Assert(output_filename);
     out = fopen(output_filename, "wb");
-    ECCODES_ASSERT(out);
+    Assert(out);
 
     CODES_CHECK(grib_get_size(handle, "values", &inlen), 0);
     values = (double*)malloc(sizeof(double) * inlen);
@@ -221,8 +222,6 @@ static void test_regular_ll(int remove_local_def, int edition, const char* packi
     else
         packing_spec.packing  = GRIB_UTIL_PACKING_SAME_AS_INPUT;
 
-    // Temporary. We will remove all instances of the "expandBoundingBox" key from the extra_settings.
-    // This is no longer needed as MIR and gridSpec will always expand
     packing_spec.extra_settings_count++;
     packing_spec.extra_settings[0].type       = GRIB_TYPE_LONG;
     packing_spec.extra_settings[0].name       = "expandBoundingBox";
@@ -243,8 +242,8 @@ static void test_regular_ll(int remove_local_def, int edition, const char* packi
         values,
         outlen,
         &err);
-    ECCODES_ASSERT(finalh);
-    ECCODES_ASSERT(err == 0);
+    Assert(finalh);
+    Assert(err == 0);
 
     /* Check expand_bounding_box worked.
      * Specified latitudeOfFirstGridPointInDegrees cannot be encoded in GRIB1
@@ -253,7 +252,7 @@ static void test_regular_ll(int remove_local_def, int edition, const char* packi
         const double expected_lat1 = 60.001;
         double lat1                = 0;
         CODES_CHECK(grib_get_double(finalh, "latitudeOfFirstGridPointInDegrees", &lat1), 0);
-        ECCODES_ASSERT(fabs(lat1 - expected_lat1) < 1e-10);
+        Assert(fabs(lat1 - expected_lat1) < 1e-10);
     }
 
     /* Write out the message to the output file */
@@ -261,7 +260,7 @@ static void test_regular_ll(int remove_local_def, int edition, const char* packi
     CODES_CHECK(codes_check_message_header(buffer, size, PRODUCT_GRIB), 0);
     CODES_CHECK(codes_check_message_footer(buffer, size, PRODUCT_GRIB), 0);
     if (fwrite(buffer, 1, size, out) != size) {
-        ECCODES_ASSERT(0);
+        Assert(0);
     }
     grib_handle_delete(handle);
     grib_handle_delete(finalh);
@@ -291,15 +290,15 @@ static void test_grid_complex_spatial_differencing(int remove_local_def, int edi
     grib_util_grid_spec spec={0,};
     grib_util_packing_spec packing_spec={0,};
 
-    in = fopen(input_filename,"rb");     ECCODES_ASSERT(in);
-    handle = grib_handle_new_from_file(0, in, &err);    ECCODES_ASSERT(handle);
+    in = fopen(input_filename,"rb");     Assert(in);
+    handle = grib_handle_new_from_file(0, in, &err);    Assert(handle);
 
     CODES_CHECK(grib_get_string(handle, "packingType", gridType, &slen),0);
     if (!STR_EQUAL(gridType, "grid_complex_spatial_differencing")) {
         grib_handle_delete(handle);
         return;
     }
-    out = fopen(output_filename,"wb");   ECCODES_ASSERT(out);
+    out = fopen(output_filename,"wb");   Assert(out);
 
     CODES_CHECK(grib_get_size(handle,"values",&inlen), 0);
     values = (double*)malloc(sizeof(double)*inlen);
@@ -343,13 +342,13 @@ static void test_grid_complex_spatial_differencing(int remove_local_def, int edi
             values,
             outlen,
             &err);
-    ECCODES_ASSERT(finalh);
-    ECCODES_ASSERT(err == 0);
+    Assert(finalh);
+    Assert(err == 0);
 
     /* Write out the message to the output file */
     CODES_CHECK(grib_get_message(finalh, &buffer, &size),0);
     if(fwrite(buffer,1,size,out) != size) {
-        ECCODES_ASSERT(0);
+        Assert(0);
     }
     grib_handle_delete(handle);
     grib_handle_delete(finalh);
@@ -358,24 +357,25 @@ static void test_grid_complex_spatial_differencing(int remove_local_def, int edi
 }
 #endif
 
-// static void usage(const char* prog)
-// {
-//     fprintf(stderr, "%s: [-p packingType] [-r] [-e edition] in.grib out.grib\n", prog);
-//     fprintf(stderr, "-p  packingType: one of grid_jpeg, grid_ccsds, grid_second_order or grid_simple\n");
-//     fprintf(stderr, "-r  remove local definition\n");
-//     fprintf(stderr, "-e  edition: 1 or 2\n");
-//     exit(1);
-// }
+static void usage(const char* prog)
+{
+    fprintf(stderr, "%s: [-p packingType] [-r] [-e edition] in.grib out.grib\n", prog);
+    fprintf(stderr, "-p  packingType: one of grid_jpeg, grid_ccsds, grid_second_order or grid_simple\n");
+    fprintf(stderr, "-r  remove local definition\n");
+    fprintf(stderr, "-e  edition: 1 or 2\n");
+    exit(1);
+}
 
 int main(int argc, char* argv[])
 {
     int i = 0, remove_local_def = 0;
     int edition        = 0;
     char* packingType  = NULL;
+    const char* prog   = argv[0];
     char* infile_name  = NULL;
     char* outfile_name = NULL;
 
-    if (argc == 1 || argc > 8) return 1;// see usage
+    if (argc == 1 || argc > 8) usage(prog);
 
     for (i = 1; i < argc; i++) {
         if (strcmp(argv[i], "-p") == 0) {

@@ -26,7 +26,7 @@ grib_option grib_options[] = {
     { "A:", 0, 0, 0, 1, 0 },
     { "t:", "factor", "Compare data values using factor multiplied by the tolerance specified in options -R -A.\n", 0, 1, 0 },
     { "w:", 0, 0, 0, 1, 0 },
-    { "f", 0, "Forcefully compare, do not stop after first difference.\n", 0, 1, 0 },
+    { "f", 0, 0, 0, 1, 0 },
     { "F", 0, 0, 1, 0, 0 },
     { "q", 0, 0, 1, 0, 0 },
     { "M", 0, 0, 1, 0, 0 },
@@ -48,6 +48,17 @@ const char* tool_description =
 const char* tool_name       = "bufr_compare";
 const char* tool_online_doc = "https://confluence.ecmwf.int/display/ECC/bufr_compare";
 const char* tool_usage      = "[options] bufr_file1 bufr_file2";
+
+GRIB_INLINE static int grib_inline_strcmp(const char* a, const char* b)
+{
+    if (*a != *b)
+        return 1;
+    while ((*a != 0 && *b != 0) && *(a) == *(b)) {
+        a++;
+        b++;
+    }
+    return (*a == 0 && *b == 0) ? 0 : 1;
+}
 
 typedef double (*compare_double_proc)(const double*, const double*, const double*);
 
@@ -190,7 +201,7 @@ static int blocklisted(const char* name)
     grib_string_list* b = blocklist;
     if (!name) return 0;
     while (b) {
-        ECCODES_ASSERT(b->value);
+        Assert(b->value);
         if (!strcmp(name, b->value))
             return 1;
         b = b->next;
@@ -337,7 +348,7 @@ int grib_tool_init(grib_runtime_options* options)
             if (path_is_directory(infile->name)) {
                 /* Take the filename of the 1st file and append to dir */
                 char bufr[2048] = {0,};
-                /* options->infile_extra->name_ is the 1st file */
+                /* options->infile_extra->name is the 1st file */
                 snprintf(bufr, sizeof(bufr), "%s%c%s",
                         infile->name,
                         get_dir_separator_char(),
@@ -371,7 +382,7 @@ static void printInfo(grib_handle* h)
 
 static void print_index_key_values(grib_index* index, int icounter, const char* error_message)
 {
-    const grib_index_key* keys = index->keys;
+    grib_index_key* keys = index->keys;
     printf("== %d == ", icounter);
     if (error_message)
         printf("%s == ", error_message);
@@ -409,7 +420,7 @@ int grib_tool_new_handle_action(grib_runtime_options* options, grib_handle* h)
         global_handle = codes_new_from_index(idx1, CODES_BUFR, &err);
         if (options->verbose) {
             off_t offset   = 0;
-            const char* filename = grib_get_field_file(options->index2, &offset);
+            char* filename = grib_get_field_file(options->index2, &offset);
             printf("file1=\"%s\" ", filename);
             filename = grib_get_field_file(options->index1, &offset);
             printf("file2=\"%s\" \n", filename);
@@ -504,8 +515,8 @@ int grib_tool_skip_handle(grib_runtime_options* options, grib_handle* h)
 
 int grib_tool_finalise_action(grib_runtime_options* options)
 {
-    const grib_error* e = error_summary;
-    int err = 0;
+    grib_error* e   = error_summary;
+    int err         = 0;
     grib_context* c = grib_context_get_default();
 
     /*if (grib_options_on("w:")) return 0;*/
@@ -616,52 +627,45 @@ static char* get_keyname_without_rank(const char* name)
     return ret;
 }
 
-static bool is_integer_key_missing(grib_handle* h, const char* key)
-{
-    int err = 0;
-    bool isMissing = ( (grib_is_missing(h, key, &err) == 1) && !err );
-    return isMissing;
-}
-
-static bool is_string_key_missing(grib_handle* h, const char* key, const char* sval, size_t slen)
-{
-    if (strlen(sval) == 0) { // empty string means missing
-        return true;
-    }
-    grib_accessor* a = grib_find_accessor(h, key);
-    // All bits=1 in the sval means missing too
-    if (a && grib_is_missing_string(a, (unsigned char*)sval, slen)) {
-        return true;
-    }
-    return false;
-}
-
-static bool are_strings_both_missing(grib_handle* h1, grib_handle* h2, const char* key,
+static int are_strings_both_missing(grib_handle* h1, grib_handle* h2, const char* key,
                                     const char* s1, const char* s2,
                                     size_t slen1, size_t slen2)
 {
-    // Note: one string could have all its bits=1 and the other empty
-    const bool is_miss_1 = is_string_key_missing(h1, key, s1, slen1);
-    const bool is_miss_2 = is_string_key_missing(h2, key, s2, slen2);
-    if (is_miss_1 && is_miss_2) {
-        return true;
+    /* Note: one string could have all its bits=1 and the other empty */
+    int is_miss_1 = 0, is_miss_2 = 0;
+    if (strlen(s1) == 0) {
+        is_miss_1 = 1;
     }
-    return false;
+    else {
+        grib_accessor* a1 = grib_find_accessor(h1, key);
+        is_miss_1         = grib_is_missing_string(a1, (unsigned char*)s1, slen1);
+    }
+    if (strlen(s2) == 0) {
+        is_miss_2 = 1;
+    }
+    else {
+        grib_accessor* a2 = grib_find_accessor(h2, key);
+        is_miss_2         = grib_is_missing_string(a2, (unsigned char*)s2, slen2);
+    }
+    if (is_miss_1 && is_miss_2) {
+        return 1; /* both classed as missing */
+    }
+    return 0;
 }
 
-static bool strings_are_different(grib_handle* h1, grib_handle* h2, const char* key,
+static int strings_are_different(grib_handle* h1, grib_handle* h2, const char* key,
                                  const char* s1, const char* s2,
                                  size_t slen1, size_t slen2)
 {
-    if (strcmp(s1, s2) == 0) {
-        return false;
+    if (grib_inline_strcmp(s1, s2) == 0) {
+        return 0;
     }
     /* Strings are different. Now check if strings are 'missing'.
      * Note: one string could have all its bits=1 and the other empty */
     if (are_strings_both_missing(h1, h2, key, s1, s2, slen1, slen2)) {
-        return false;
+        return 0;
     }
-    return true;
+    return 1;
 }
 
 static int compare_values(grib_runtime_options* options, grib_handle* handle1, grib_handle* handle2, const char* name, int type)
@@ -755,7 +759,7 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
           return GRIB_COUNT_MISMATCH;
         } */
 
-    ECCODES_ASSERT(options->mode == MODE_BUFR);
+    Assert(options->mode == MODE_BUFR);
         /* TODO: Ignore missing values for keys in BUFR. Not yet implemented */
         //isMissing1 = ((grib_is_missing(handle1, name, &err1) == 1) && (err1 == 0)) ? 1 : 0;
         //isMissing2 = ((grib_is_missing(handle2, name, &err2) == 1) && (err2 == 0)) ? 1 : 0;
@@ -813,12 +817,7 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
                 if (err1 == GRIB_SUCCESS && err2 == GRIB_SUCCESS) {
                     if (strings_are_different(handle1, handle2, name, sval1, sval2, slen1, slen2)) {
                         printInfo(handle1);
-                        if (is_string_key_missing(handle1, name, sval1, slen1))
-                            printf("string [%s]: [%s] != [%s]\n", name, "MISSING", sval2);
-                        else if (is_string_key_missing(handle2, name, sval2, slen2))
-                            printf("string [%s]: [%s] != [%s]\n", name, sval1, "MISSING");
-                        else
-                            printf("string [%s]: [%s] != [%s]\n", name, sval1, sval2);
+                        printf("string [%s]: [%s] != [%s]\n", name, sval1, sval2);
                         err1 = GRIB_VALUE_MISMATCH;
                         save_error(c, name);
                     }
@@ -918,17 +917,10 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
                     printInfo(handle1);
                     save_error(c, name);
                     err1 = GRIB_VALUE_MISMATCH;
-                    if (len1 == 1) {
-                        if (is_integer_key_missing(handle1, name))
-                            printf("long [%s]: [%s] != [%ld]\n", name, "MISSING", *lval2);
-                        else if (is_integer_key_missing(handle2, name))
-                            printf("long [%s]: [%ld] != [%s]\n", name, *lval1, "MISSING");
-                        else
-                            printf("long [%s]: [%ld] != [%ld]\n", name, *lval1, *lval2);
-                    }
-                    else {
+                    if (len1 == 1)
+                        printf("long [%s]: [%ld] != [%ld]\n", name, *lval1, *lval2);
+                    else
                         printf("long [%s] %d out of %zu different\n", name, countdiff, len1);
-                    }
                 }
             }
 
@@ -999,7 +991,7 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
                 save_error(c, name);
             }
             if (err1 == GRIB_SUCCESS && err2 == GRIB_SUCCESS && len1 == len2) {
-                size_t imaxdiff = 0;
+                int imaxdiff = 0;
                 double diff;
                 double *pv1, *pv2;
                 maxdiff   = 0;
@@ -1009,12 +1001,12 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
                 value_tolerance *= tolerance_factor;
                 if (verbose)
                     printf("  (%d values) tolerance=%g\n", (int)len1, value_tolerance);
-                for (size_t k = 0; k < len1; k++) {
+                for (i = 0; i < len1; i++) {
                     if ((diff = compare_double(pv1++, pv2++, &value_tolerance)) != 0) {
                         countdiff++;
                         if (maxdiff < diff) {
                             maxdiff  = diff;
-                            imaxdiff = k;
+                            imaxdiff = i;
                         }
                         err1 = GRIB_VALUE_MISMATCH;
                     }
@@ -1032,7 +1024,7 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
                             if (!compareAbsolute)
                                 printf(" max");
                             printf(" relative diff. = %g", relative_error(dval1[imaxdiff], dval2[imaxdiff], value_tolerance));
-                            printf("\n\tmax diff. element %zu: %.20e %.20e",
+                            printf("\n\tmax diff. element %d: %.20e %.20e",
                                    imaxdiff, dval1[imaxdiff], dval2[imaxdiff]);
                             printf("\n\ttolerance=%.16e", value_tolerance);
                         }
@@ -1040,7 +1032,7 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
                             /* One or both values are missing */
                             char* svalA = double_as_string(c, dval1[imaxdiff]);
                             char* svalB = double_as_string(c, dval2[imaxdiff]);
-                            printf("\tdiff. element %zu: %s %s", imaxdiff, svalA, svalB);
+                            printf("\tdiff. element %d: %s %s", imaxdiff, svalA, svalB);
                             grib_context_free(c, svalA);
                             grib_context_free(c, svalB);
                         }
@@ -1077,6 +1069,7 @@ static int compare_values(grib_runtime_options* options, grib_handle* handle1, g
 
         case GRIB_TYPE_BYTES:
             return 0; // Not in BUFR
+            break;
 
         case GRIB_TYPE_LABEL:
             break;
@@ -1096,22 +1089,22 @@ static int compare_attributes(grib_handle* handle1, grib_handle* handle2, grib_r
                               grib_accessor* a, const char* prefix, int* err)
 {
     int i = 0, ret = 0;
-    while (i < MAX_ACCESSOR_ATTRIBUTES && a->attributes_[i]) {
+    while (i < MAX_ACCESSOR_ATTRIBUTES && a->attributes[i]) {
         /*long native_type = 0;*/
         grib_accessor* aa = NULL;
-        if ((a->attributes_[i]->flags_ & GRIB_ACCESSOR_FLAG_DUMP) == 0) {
+        if ((a->attributes[i]->flags & GRIB_ACCESSOR_FLAG_DUMP) == 0) {
             ++i; /* next attribute if accessor is not for dumping */
             continue;
         }
-        if ((a->attributes_[i]->flags_ & GRIB_ACCESSOR_FLAG_READ_ONLY) != 0) {
+        if ((a->attributes[i]->flags & GRIB_ACCESSOR_FLAG_READ_ONLY) != 0) {
             ++i; /* next attribute if accessor is read-only */
             continue;
         }
 
-        aa = a->attributes_[i];
+        aa = a->attributes[i];
         /*native_type = grib_accessor_get_native_type(aa);   TODO: read only check? */
 
-        isLeafKey = aa->attributes_[0] == NULL ? 1 : 0; /* update global variable */
+        isLeafKey = aa->attributes[0] == NULL ? 1 : 0; /* update global variable */
 
         if (compare_attribute(handle1, handle2, options, aa, prefix, err)) {
             (*err)++;
@@ -1129,9 +1122,9 @@ static int compare_attribute(grib_handle* handle1, grib_handle* handle2, grib_ru
 {
     int ret         = 0;
     grib_context* c = handle1->context;
-    const size_t fullnameMaxLen = strlen(a->name_) + strlen(prefix) + 5;
+    const size_t fullnameMaxLen = strlen(a->name) + strlen(prefix) + 5;
     char* fullname  = (char*)grib_context_malloc_clear(c, sizeof(char) * fullnameMaxLen);
-    snprintf(fullname, fullnameMaxLen, "%s->%s", prefix, a->name_);
+    snprintf(fullname, fullnameMaxLen, "%s->%s", prefix, a->name);
     if (compare_values(options, handle1, handle2, fullname, GRIB_TYPE_UNDEFINED)) {
         (*err)++;
         ret = 1;
@@ -1178,12 +1171,6 @@ static int compare_all_dump_keys(grib_handle* handle1, grib_handle* handle2, gri
     release_keys_list(); /* The keys list is used to determine the rank */
     new_keys_list();
 
-    // ECC-2211: Some keys are not included in the iterator
-    if (compare_values(options, handle1, handle2, "section2Present", GRIB_TYPE_UNDEFINED)) {
-        (*pErr)++;
-        ret = 1;
-    }
-
     while (grib_keys_iterator_next(iter)) {
         int rank          = 0;
         int dofree        = 0;
@@ -1194,19 +1181,19 @@ static int compare_all_dump_keys(grib_handle* handle1, grib_handle* handle2, gri
         name      = grib_keys_iterator_get_name(iter);
         if (blocklisted(name))
             continue;
-        if (xa == NULL || (xa->flags_ & GRIB_ACCESSOR_FLAG_DUMP) == 0)
+        if (xa == NULL || (xa->flags & GRIB_ACCESSOR_FLAG_DUMP) == 0)
             continue;
 
         /* Get full name of key, e.g. '#2#windSpeed' or 'blockNumber' */
-        rank = compute_bufr_key_rank(handle1, keys_list, xa->name_);
+        rank = compute_bufr_key_rank(handle1, keys_list, xa->name);
         if (rank != 0) {
-            const size_t prefixMaxLen = strlen(xa->name_) + 10;
+            const size_t prefixMaxLen = strlen(xa->name) + 10;
             prefix = (char*)grib_context_malloc_clear(context, sizeof(char) * prefixMaxLen);
             dofree = 1;
-            snprintf(prefix, prefixMaxLen, "#%d#%s", rank, xa->name_);
+            snprintf(prefix, prefixMaxLen, "#%d#%s", rank, xa->name);
         }
         else {
-            prefix = (char*)xa->name_;
+            prefix = (char*)xa->name;
         }
 
         if (blocklisted(prefix)) {
@@ -1283,8 +1270,8 @@ static int compare_handles(grib_handle* handle1, grib_handle* handle2, grib_runt
                 printf("#%d different size: %d!=%d\n",lcount,(int)size1,(int)size2);
             }
             if (memcmp_ret) {
-                const unsigned char *m1=(unsigned char*)msg1;
-                const unsigned char *m2=(unsigned char*)msg2;
+                unsigned char *m1=(unsigned char*)msg1;
+                unsigned char *m2=(unsigned char*)msg2;
                 printf("=== list of different bytes for message %d\n",lcount);
                 for (ii=0;ii<size1;ii++) {
                     if (memcmp(m1,m2,1)) {

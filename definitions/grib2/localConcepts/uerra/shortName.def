@@ -17,33 +17,6 @@
 	 scaledValueOfFirstFixedSurface = 200 ;
 	 scaleFactorOfFirstFixedSurface = 0 ;
 	}
-#Wind speed
-'ws' = {
-	 discipline = 0 ;
-	 parameterCategory = 2 ;
-	 parameterNumber = 1 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Wind speed
-'ws' = {
-	 discipline = 0 ;
-	 parameterCategory = 2 ;
-	 parameterNumber = 1 ;
-	 typeOfFirstFixedSurface = 103 ;
-	 scaledValueOfFirstFixedSurface = 100 ;
-	 scaleFactorOfFirstFixedSurface = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Wind speed
-'ws' = {
-	 discipline = 0 ;
-	 parameterCategory = 2 ;
-	 parameterNumber = 1 ;
-	 typeOfFirstFixedSurface = 103 ;
-	 scaledValueOfFirstFixedSurface = 200 ;
-	 scaleFactorOfFirstFixedSurface = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
 #Sea ice area fraction
 'ci' = {
 	 discipline = 10 ;
@@ -101,34 +74,6 @@
 	 scaleFactorOfFirstFixedSurface = 0 ;
 	 indicatorOfUnitForTimeRange = 1 ;
 	 typeOfStatisticalProcessing = 2 ;
-	}
-#Pressure
-'pres' = {
-	 discipline = 0 ;
-	 parameterCategory = 3 ;
-	 parameterNumber = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Potential vorticity
-'pv' = {
-	 discipline = 0 ;
-	 parameterCategory = 2 ;
-	 parameterNumber = 14 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Specific rain water content
-'crwc' = {
-	 discipline = 0 ;
-	 parameterCategory = 1 ;
-	 parameterNumber = 85 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Specific snow water content
-'cswc' = {
-	 discipline = 0 ;
-	 parameterCategory = 1 ;
-	 parameterNumber = 86 ;
-	 typeOfStatisticalProcessing = 0 ;
 	}
 #Total column cloud liquid water
 'tclw' = {
@@ -342,41 +287,6 @@
 	 typeOfFirstFixedSurface = 1 ;
 	 typeOfStatisticalProcessing = 0 ;
 	}
-#Specific cloud liquid water content
-'clwc' = {
-	 discipline = 0 ;
-	 parameterCategory = 1 ;
-	 parameterNumber = 83 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Specific cloud ice water content
-'ciwc' = {
-	 discipline = 0 ;
-	 parameterCategory = 1 ;
-	 parameterNumber = 84 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Low cloud cover
-'lcc' = {
-	 discipline = 0 ;
-	 parameterCategory = 6 ;
-	 parameterNumber = 3 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Medium cloud cover
-'mcc' = {
-	 discipline = 0 ;
-	 parameterCategory = 6 ;
-	 parameterNumber = 4 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#High cloud cover
-'hcc' = {
-	 discipline = 0 ;
-	 parameterCategory = 6 ;
-	 parameterNumber = 5 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
 #2 metre specific humidity
 '2sh' = {
 	 discipline = 0 ;
@@ -386,29 +296,6 @@
 	 typeOfSecondFixedSurface = 255 ;
 	 scaledValueOfFirstFixedSurface = 2 ;
 	 scaleFactorOfFirstFixedSurface = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Snow albedo
-'asn' = {
-	 discipline = 0 ;
-	 parameterCategory = 19 ;
-	 parameterNumber = 19 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Total column vertically-integrated graupel (snow pellets)
-'tcolg' = {
-	 discipline = 0 ;
-	 parameterCategory = 1 ;
-	 parameterNumber = 74 ;
-	 typeOfFirstFixedSurface = 1 ;
-	 typeOfSecondFixedSurface = 8 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Precipitation type
-'ptype' = {
-	 discipline = 0 ;
-	 parameterCategory = 1 ;
-	 parameterNumber = 19 ;
 	 typeOfStatisticalProcessing = 0 ;
 	}
 #Total column integrated water vapour
@@ -498,16 +385,6 @@
 	 typeOfStatisticalProcessing = 1 ;
 	 lengthOfTimeRange = 24 ;
 	}
-#10 metre wind direction
-'10wdir' = {
-	 discipline = 0 ;
-	 parameterCategory = 2 ;
-	 parameterNumber = 0 ;
-	 typeOfFirstFixedSurface = 103 ;
-	 scaledValueOfFirstFixedSurface = 10 ;
-	 scaleFactorOfFirstFixedSurface = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
 #Time-integrated surface direct short wave radiation flux
 'tidirswrf' = {
 	 discipline = 0 ;
@@ -539,13 +416,6 @@
 	 typeOfFirstFixedSurface = 1 ;
 	 typeOfStatisticalProcessing = 1 ;
 	}
-#Forecast albedo
-'al' = {
-	 discipline = 0 ;
-	 parameterCategory = 19 ;
-	 parameterNumber = 1 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
 #Sea ice surface temperature
 'sist' = {
 	 discipline = 10 ;
@@ -570,20 +440,6 @@
 	 scaledValueOfSecondFixedSurface = missing() ;
 	 scaleFactorOfSecondFixedSurface = missing() ;
 	}
-#Visibility
-'vis' = {
-	 discipline = 0 ;
-	 parameterCategory = 19 ;
-	 parameterNumber = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Wind direction
-'wdir' = {
-	 discipline = 0 ;
-	 parameterCategory = 2 ;
-	 parameterNumber = 0 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
 #Snowmelt
 'snom' = {
 	 discipline = 0 ;
@@ -607,14 +463,5 @@
 	 discipline = 0 ;
 	 parameterCategory = 1 ;
 	 parameterNumber = 60 ;
-	 typeOfStatisticalProcessing = 0 ;
-	}
-#Total Cloud Cover
-'tcc' = {
-	 discipline = 0 ;
-	 parameterCategory = 6 ;
-	 parameterNumber = 1 ;
-	 typeOfFirstFixedSurface = 1 ;
-	 typeOfSecondFixedSurface = 8 ;
 	 typeOfStatisticalProcessing = 0 ;
 }

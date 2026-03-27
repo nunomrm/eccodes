@@ -143,13 +143,13 @@
 	 parameterCategory = 3 ;
 	 parameterNumber = 193 ;
 	}
-#Instantaneous eastward gravity wave surface stress
+#Zonal flux of gravity wave stress
 '260081' = {
 	 discipline = 0 ;
 	 parameterCategory = 3 ;
 	 parameterNumber = 194 ;
 	}
-#Instantaneous northward gravity wave surface stress
+#Meridional flux of gravity wave stress
 '260082' = {
 	 discipline = 0 ;
 	 parameterCategory = 3 ;
@@ -161,13 +161,13 @@
 	 parameterCategory = 3 ;
 	 parameterNumber = 197 ;
 	}
-#Surface downward short-wave radiation flux
+#Downward short-wave radiation flux
 '260087' = {
 	 discipline = 0 ;
 	 parameterCategory = 4 ;
 	 parameterNumber = 192 ;
 	}
-#Surface upward short-wave radiation flux
+#Upward short-wave radiation flux
 '260088' = {
 	 discipline = 0 ;
 	 parameterCategory = 4 ;
@@ -179,13 +179,13 @@
 	 parameterCategory = 7 ;
 	 parameterNumber = 196 ;
 	}
-#Surface downward long-wave radiation flux
+#Downward long-wave radiation flux
 '260097' = {
 	 discipline = 0 ;
 	 parameterCategory = 5 ;
 	 parameterNumber = 192 ;
 	}
-#Surface upward long-wave radiation flux
+#Upward long-wave radiation flux
 '260098' = {
 	 discipline = 0 ;
 	 parameterCategory = 5 ;

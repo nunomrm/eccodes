@@ -79,8 +79,8 @@ do
   if [ $COMPILE_AND_RUN -eq 1 ]; then
     # TODO: eccodes.h and the generated eccodes_version.h need to be pointed to
     #       Should be copied over to the build/include dir
-    INCL_DIR1=${proj_dir}/src/eccodes
-    INCL_DIR2=${data_dir}/../src/eccodes
+    INCL_DIR1=${proj_dir}/src
+    INCL_DIR2=${data_dir}/../src
 
     $COMPILER -o $tempExe $tempSrc -I${INCL_DIR1} -I${INCL_DIR2} $FLAGS_COMPILER $FLAGS_LINKER
 
@@ -103,13 +103,5 @@ do
   rm -f $tempExe $tempSrc $tempBufr
 done
 
-# Special cases
-# BUFR with non-ECMWF local section (bufrHeaderCentre = 78)
-file=uegabe.bufr
-tempSrc=temp.$label.$file.c
-${tools_dir}/bufr_dump -EC ${data_dir}/bufr/$file > $tempSrc 2>$fLog
-grep -q "Cannot generate code for section 2" $fLog
-
-# Clean up
 cd $test_dir
 rm -fr $tempDir

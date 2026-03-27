@@ -83,20 +83,17 @@ typedef struct parameter parameter;
 static const char* get_value(const request*, const char* name, int n);
 static bool parsedate(const char* name, long* julian, long* second, bool* isjul);
 
-void usage_and_exit(void)
-{
-    usage(); // this calls exit(1)
-}
-
 static bool eq_string(const char* l, const char* r)
 {
-    if (l && r) return strcmp(l, r) == 0;
+    if (l && r)
+        return strcmp(l, r) == 0;
     return false;
 }
 
 static bool eq_integer(const char* l, const char* r)
 {
-    if (l && r) return atol(l) == atol(r);
+    if (l && r)
+        return atol(l) == atol(r);
     return false;
 }
 
@@ -107,38 +104,43 @@ static bool eq_null(const char* l, const char* r)
 
 static bool eq_coord(const char* l, const char* r)
 {
-    if (l && r) return strcmp(l, r) == 0;
+    if (l && r)
+        return strcmp(l, r) == 0;
     return false;
 }
 
 static bool eq_range(const char* l, const char* r)
 {
-    if (l && r) return strcmp(l, r) == 0;
+    if (l && r)
+        return strcmp(l, r) == 0;
     return false;
 }
 
 static bool eq_date(const char* l, const char* r)
 {
-    if (l && r) return strcmp(l, r) == 0;
+    if (l && r)
+        return strcmp(l, r) == 0;
     return false;
 }
 
 static bool eq_param(const char* l, const char* r)
 {
-    if (l && r) return strcmp(l, r) == 0;
+    if (l && r)
+        return strcmp(l, r) == 0;
     return false;
 }
 
 static bool eq_time(const char* l, const char* r)
 {
-    if (l && r) return strcmp(l, r) == 0;
+    if (l && r)
+        return strcmp(l, r) == 0;
     return false;
 }
 
 static value* new_value(const char* name)
 {
-    value* v = (value*)calloc(1, sizeof(value));
-    ECCODES_ASSERT(v);
+    value* v = (value*)calloc(sizeof(value), 1);
+    Assert(v);
     v->name = grib_context_strdup(ctx, name);
     return v;
 }
@@ -279,8 +281,8 @@ static bool is_number(const char* name)
 }
 static parameter* new_parameter(char* name, value* v)
 {
-    parameter* p = (parameter*)calloc(1, sizeof(parameter));
-    ECCODES_ASSERT(p);
+    parameter* p = (parameter*)calloc(sizeof(parameter), 1);
+    Assert(p);
     p->name   = grib_context_strdup(ctx, name);
     p->values = v;
     return p;
@@ -541,7 +543,7 @@ static err handle_to_request(request* r, grib_handle* g)
 {
     grib_keys_iterator* ks;
     char name[256];
-    char value[256] = {0,};
+    char value[256];
     size_t len = sizeof(value);
     int e      = 0;
 
@@ -570,10 +572,10 @@ static err handle_to_request(request* r, grib_handle* g)
     }
 
     /*
-     ECCODES_ASSERT(grib_get_long(g, "validityDate", &l ) == 0);
+     Assert(grib_get_long(g, "validityDate", &l ) == 0);
      set_value(r, "validityDate", "%ld", l);
 
-     ECCODES_ASSERT(grib_get_long(g, "validityTime", &l ) == 0);
+     Assert(grib_get_long(g, "validityTime", &l ) == 0);
      set_value(r, "validityTime", "%ld", l);
      */
 
@@ -701,7 +703,7 @@ typedef struct fieldset
  #define MISSING_FIELD(f)      ((f)->missing)
  #define FIELD_HAS_BITMAP(f)   ((f)->bitmap)
 
- #define FASTNEW(type)         (type*)calloc(1, sizeof(type))
+ #define FASTNEW(type)         (type*)calloc(sizeof(type),1)
  #define grib_context_free(ctx,x)           grib_context_free(ctx,x)
  */
 
@@ -717,8 +719,8 @@ static int ecc_cube_position(const hypercube* h, const request* r, bool remove_h
 
 static value* clone_one_value(const value* p)
 {
-    value* q = (value*)calloc(1, sizeof(value));
-    ECCODES_ASSERT(q);
+    value* q = (value*)calloc(sizeof(value), 1);
+    Assert(q);
     q->next = NULL;
     q->name = grib_context_strdup(ctx, p->name);
     return q;
@@ -737,8 +739,8 @@ static value* clone_all_values(const value* p)
 
 static parameter* clone_one_parameter(const parameter* p)
 {
-    parameter* q = (parameter*)calloc(1, sizeof(parameter));
-    ECCODES_ASSERT(q);
+    parameter* q = (parameter*)calloc(sizeof(parameter), 1);
+    Assert(q);
     q->next   = NULL;
     q->name   = grib_context_strdup(ctx, p->name);
     q->values = clone_all_values(p->values);
@@ -758,8 +760,8 @@ static parameter* clone_all_parameters(const parameter* p)
 static request* clone_one_request(const request* r)
 {
     if (r) {
-        request* p = (request*)calloc(1, sizeof(request));
-        ECCODES_ASSERT(p);
+        request* p = (request*)calloc(sizeof(request), 1);
+        Assert(p);
         p->name = grib_context_strdup(ctx, r->name);
 
         p->params = clone_all_parameters(r->params);
@@ -771,8 +773,8 @@ static request* clone_one_request(const request* r)
 
 static request* new_request(const char* name, parameter* p)
 {
-    request* r = (request*)calloc(1, sizeof(request));
-    ECCODES_ASSERT(r);
+    request* r = (request*)calloc(sizeof(request), 1);
+    Assert(r);
     r->name   = grib_context_strdup(ctx, name);
     r->params = p;
     return r;
@@ -859,11 +861,11 @@ static void grow_fieldset(fieldset* v, int n)
         int i;
         if (v->fields == NULL) {
             v->fields = (field**)grib_context_malloc(ctx, sizeof(field*) * v->max);
-            ECCODES_ASSERT(v->fields);
+            Assert(v->fields);
         }
         else {
             field** f = (field**)grib_context_malloc(ctx, sizeof(field*) * v->max);
-            ECCODES_ASSERT(f);
+            Assert(f);
             for (i = 0; i < m; i++)
                 f[i] = v->fields[i];
             grib_context_free(ctx, v->fields);
@@ -877,8 +879,8 @@ static void grow_fieldset(fieldset* v, int n)
 
 static fieldset* new_fieldset(int n)
 {
-    fieldset* f = (fieldset*)calloc(1, sizeof(fieldset));
-    ECCODES_ASSERT(f);
+    fieldset* f = (fieldset*)calloc(sizeof(fieldset), 1);
+    Assert(f);
     grow_fieldset(f, n);
     return f;
 }
@@ -982,7 +984,7 @@ static err to_expand_mem(field* g)
 {
     err e = 0;
 
-    ECCODES_ASSERT(g);
+    Assert(g);
     if (g->shape == expand_mem)
         return 0;
 
@@ -998,7 +1000,7 @@ static err to_expand_mem(field* g)
         fseeko(file->handle, g->offset, SEEK_SET);
 
         g->handle = grib_handle_new_from_file(ctx, file->handle, &e);
-        ECCODES_ASSERT(g->handle);
+        Assert(g->handle);
 
         if (g->handle)
             grib_get_message(g->handle, &dummy, &g->length);
@@ -1385,7 +1387,7 @@ static void set_index(hypercube* h, int index, int value)
             h->max += 4096;
 
         h->set = h->set ? (char*)grib_context_realloc(ctx, h->set, h->max) : (char*)grib_context_malloc(ctx, h->max);
-        ECCODES_ASSERT(h->set);
+        Assert(h->set);
         memset(h->set + old, 0, h->max - old);
     }
 
@@ -1544,8 +1546,8 @@ static void reserve_index_cache(hypercube* h, int size)
     if (h->index_cache != 0)
         grib_context_free(ctx, h->index_cache);
     grib_context_log(ctx, GRIB_LOG_DEBUG, "grib_to_netcdf: Allocating hypercube index_cache: %d entries", size);
-    h->index_cache = (int*)calloc(size, sizeof(int));
-    ECCODES_ASSERT(h->index_cache);
+    h->index_cache = (int*)calloc(sizeof(int), size);
+    Assert(h->index_cache);
     h->index_cache_size = size;
 }
 
@@ -1624,18 +1626,18 @@ static void cube_indexes(
         int last                   = h->index_cache[i];
         const bool is_time_axis = (STR_EQUAL(axis, "time"));
         if (is_time_axis) {
-            ECCODES_ASSERT(times_array);
-            ECCODES_ASSERT(times_array_size == count);
+            Assert(times_array);
+            Assert(times_array_size == count);
         }
 
         for (k = 0; k < count; k++) {
             j = (k + last) % count;
             if (is_time_axis) {
                 /* GRIB-792: use fast lookup */
-                ECCODES_ASSERT(j >= 0 && j < times_array_size);
+                Assert(j >= 0 && j < times_array_size);
                 w = times_array[j];
                 /* For testing:
-                 * ECCODES_ASSERT( strcmp(w, get_value(cube, axis, j))==0 );
+                 * Assert( strcmp(w, get_value(cube, axis, j))==0 );
                  * */
             }
             else {
@@ -1661,11 +1663,11 @@ static void cube_indexes(
 
 static hypercube* new_hypercube(const request* r)
 {
-    hypercube* h = (hypercube*)calloc(1, sizeof(hypercube));
+    hypercube* h = (hypercube*)calloc(sizeof(hypercube), 1);
     int total = 0, count = 0;
     size_t n        = 0;
     const char* val = 0;
-    ECCODES_ASSERT(h);
+    Assert(h);
     h->r    = clone_one_request(r);
     h->cube = empty_request("CUBE");
 
@@ -1694,7 +1696,7 @@ static hypercube* new_hypercube(const request* r)
 
 static void print_hypercube(const hypercube* h)
 {
-    ECCODES_ASSERT(h);
+    Assert(h);
     if (!h) return;
     print_all_requests(h->r);
     print_all_requests(h->cube);
@@ -1768,8 +1770,8 @@ static hypercube* new_hypercube_from_mars_request(const request* r)
 
     n = count_values(s.c->cube, "axis");
     if (n) {
-        s.c->compare = (namecmp*)calloc(n, sizeof(namecmp));
-        ECCODES_ASSERT(s.c->compare);
+        s.c->compare = (namecmp*)calloc(sizeof(namecmp), n);
+        Assert(s.c->compare);
     }
 
     for (i = 0; i < n; i++)
@@ -1795,8 +1797,8 @@ static hypercube* new_simple_hypercube_from_mars_request(const request* r)
     free_one_request(s.r);
     n = count_values(s.c->cube, "axis");
     if (n) {
-        s.c->compare = (namecmp*)calloc(n, sizeof(namecmp));
-        ECCODES_ASSERT(s.c->compare);
+        s.c->compare = (namecmp*)calloc(sizeof(namecmp), n);
+        Assert(s.c->compare);
     }
 
     for (i = 0; i < n; i++)
@@ -2212,7 +2214,7 @@ static int get_num_latitudes_longitudes(grib_handle* h, size_t* nlats, size_t* n
         strcmp(grid_type, "regular_ll") == 0) {
         /* Special shortcut for regular lat/on grids */
         long n;
-        ECCODES_ASSERT(!grib_is_missing(h, "Ni", &e));
+        Assert(!grib_is_missing(h, "Ni", &e));
         if ((e = grib_get_long(h, "Ni", &n)) != GRIB_SUCCESS) {
             grib_context_log(ctx, GRIB_LOG_ERROR, "ecCodes: cannot get Ni: %s", grib_get_error_message(e));
             return e;
@@ -2560,7 +2562,7 @@ static void scale_bitmap(double* vals, long n, void* data, dataset_t* subset)
         return;
      } */
     if (n > 0 && !vals) {
-        ECCODES_ASSERT(!"scale_bitmap: n > 0 but vals == NULL");
+        Assert(!"scale_bitmap: n > 0 but vals == NULL");
         return;
     }
 
@@ -2660,7 +2662,7 @@ static void scale(double* vals, long n, void* data, dataset_t* g)
             for (i = 0; i < n; ++i) {
                 if (!g->bitmap || (vals[i] != global_missing_value)) {
                     double d = 0;
-                    ECCODES_ASSERT(scale_factor > 0);
+                    Assert(scale_factor > 0);
                     d = rint((vals[i] - add_offset) / scale_factor);
                     if (!(d >= nc_type_values[nctype].nc_type_min && d <= nc_type_values[nctype].nc_type_max)) {
                         grib_context_log(ctx, GRIB_LOG_ERROR, "Scaling for type NC_SHORT failed");
@@ -2897,8 +2899,8 @@ static void set_always_a_time(hypercube* h, request* data_r)
             int i = 0;
             int n = count_values(h->cube, "axis");
             if (n) {
-                h->compare = (namecmp*)calloc(n, sizeof(namecmp));
-                ECCODES_ASSERT(h->compare);
+                h->compare = (namecmp*)calloc(sizeof(namecmp), n);
+                Assert(h->compare);
             }
 
             for (i = 0; i < n; i++)
@@ -3193,7 +3195,6 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
         const char* convention = "CF-1.6";
         char history[10240];
         /* char *institution = "ECMWF Meteorological Archival and Retrieval System"; */
-
         /* Convention */
         stat = nc_put_att_text(ncid, NC_GLOBAL, "Conventions", strlen(convention), convention);
         check_err("nc_put_att_text", stat, __LINE__);
@@ -3232,17 +3233,28 @@ static size_t string_to_unique_number(const char* axis, const char* str)
     size_t result = 0;
     if (strcmp(axis, "type") == 0) {
         /* TODO: not ideal but capture the most common MARS types */
-        if      (strcmp(str, "an") == 0) return 2;
-        else if (strcmp(str, "fc") == 0) return 9;
-        else if (strcmp(str, "cf") == 0) return 10;
-        else if (strcmp(str, "pf") == 0) return 11;
-        else if (strcmp(str, "em") == 0) return 17;
-        else if (strcmp(str, "es") == 0) return 18;
-        else if (strcmp(str, "ep") == 0) return 30;
-        else if (strcmp(str, "4i") == 0) return 33;
-        else if (strcmp(str, "4g") == 0) return 8;
-        else if (strcmp(str, "ia") == 0) return 3;
-        else if (strcmp(str, "efi") == 0) return 27;
+        if (strcmp(str, "an") == 0)
+            return 2;
+        else if (strcmp(str, "fc") == 0)
+            return 9;
+        else if (strcmp(str, "cf") == 0)
+            return 10;
+        else if (strcmp(str, "pf") == 0)
+            return 11;
+        else if (strcmp(str, "em") == 0)
+            return 17;
+        else if (strcmp(str, "es") == 0)
+            return 18;
+        else if (strcmp(str, "ep") == 0)
+            return 30;
+        else if (strcmp(str, "4i") == 0)
+            return 33;
+        else if (strcmp(str, "4g") == 0)
+            return 8;
+        else if (strcmp(str, "ia") == 0)
+            return 3;
+        else if (strcmp(str, "efi") == 0)
+            return 27;
     }
     /* Fallback general case: Use hashing */
     result = 5381;
@@ -3610,12 +3622,12 @@ static int split_fieldset(fieldset* fs, request* data_r, dataset_t** subsets, co
 
     free_all_requests(s);
 
-    filters = (dataset_t*)calloc(count, sizeof(dataset_t));
-    ECCODES_ASSERT(filters);
+    filters = (dataset_t*)calloc(sizeof(dataset_t), count);
+    Assert(filters);
 
     s = u;
     for (i = 0; i < count; ++i) {
-        ECCODES_ASSERT(s);
+        Assert(s);
         filters[i].filter         = new_hypercube_from_mars_request(s);
         filters[i].fset           = new_fieldset(1);
         filters[i].count          = 0;
@@ -3711,18 +3723,30 @@ static void free_subsets(dataset_t* subsets, int count)
 /* Return the number of the given month or -1 if it fails to match */
 static int convert_month(const char* pMonthString)
 {
-    if (strcmp(pMonthString, "jan") == 0) return 1;
-    if (strcmp(pMonthString, "feb") == 0) return 2;
-    if (strcmp(pMonthString, "mar") == 0) return 3;
-    if (strcmp(pMonthString, "apr") == 0) return 4;
-    if (strcmp(pMonthString, "may") == 0) return 5;
-    if (strcmp(pMonthString, "jun") == 0) return 6;
-    if (strcmp(pMonthString, "jul") == 0) return 7;
-    if (strcmp(pMonthString, "aug") == 0) return 8;
-    if (strcmp(pMonthString, "sep") == 0) return 9;
-    if (strcmp(pMonthString, "oct") == 0) return 10;
-    if (strcmp(pMonthString, "nov") == 0) return 11;
-    if (strcmp(pMonthString, "dec") == 0) return 12;
+    if (strcmp(pMonthString, "jan") == 0)
+        return 1;
+    if (strcmp(pMonthString, "feb") == 0)
+        return 2;
+    if (strcmp(pMonthString, "mar") == 0)
+        return 3;
+    if (strcmp(pMonthString, "apr") == 0)
+        return 4;
+    if (strcmp(pMonthString, "may") == 0)
+        return 5;
+    if (strcmp(pMonthString, "jun") == 0)
+        return 6;
+    if (strcmp(pMonthString, "jul") == 0)
+        return 7;
+    if (strcmp(pMonthString, "aug") == 0)
+        return 8;
+    if (strcmp(pMonthString, "sep") == 0)
+        return 9;
+    if (strcmp(pMonthString, "oct") == 0)
+        return 10;
+    if (strcmp(pMonthString, "nov") == 0)
+        return 11;
+    if (strcmp(pMonthString, "dec") == 0)
+        return 12;
     return -1; /*Failed*/
 }
 
@@ -3932,6 +3956,7 @@ struct KindValue
     /* The 64-bit offset kind */
     { "2", NC_FORMAT_64BIT },
     { "64-bit-offset", NC_FORMAT_64BIT },
+    { "64-bit offset", NC_FORMAT_64BIT },
 
     /* NetCDF-4 HDF5 format */
     { "3", NC_FORMAT_NETCDF4 },
@@ -4039,7 +4064,7 @@ int grib_tool_init(grib_runtime_options* options)
 
     if (grib_options_on("k:")) {
         struct KindValue* kvalue = NULL;
-        const char* kind_name = grib_options_get_option("k:");
+        char* kind_name          = grib_options_get_option("k:");
         for (kvalue = legalkinds; kvalue->name; kvalue++) {
             if (strcmp(kind_name, kvalue->name) == 0) {
                 option_kind = kvalue->kind; /* Found the right kind */
@@ -4047,29 +4072,27 @@ int grib_tool_init(grib_runtime_options* options)
             }
         }
         if (kvalue->name == NULL) {
-            fprintf(stderr, "Invalid value for -k option: %s\n", kind_name);
-            fprintf(stderr, "Please use one of:\n");
-            for (kvalue = legalkinds; kvalue->name; kvalue++) {
-                if (is_number(kvalue->name))
-                    fprintf(stderr, "\t%s\n", kvalue->name);
-            }
-            usage_and_exit();
+            fprintf(stderr, "Invalid format: %s", kind_name);
+            usage();
+            exit(1);
         }
     }
 
     if (grib_options_on("d:")) {
         if (option_kind == 3 || option_kind == 4) { /* netCDF-4 */
-            const char* theArg = grib_options_get_option("d:");
+            char* theArg = grib_options_get_option("d:");
             if (!is_number(theArg) || atol(theArg) < 0 || atol(theArg) > 9) {
                 fprintf(stderr, "Invalid deflate option: %s (must be 0 to 9)\n", theArg);
-                usage_and_exit();
+                usage();
+                exit(1);
             }
             set_value(user_r, "deflate", theArg);
             deflate_option = 1;
         }
         else {
             fprintf(stderr, "Invalid deflate option for non netCDF-4 output formats\n");
-            usage_and_exit();
+            usage();
+            exit(1);
         }
     }
     else {
@@ -4081,17 +4104,19 @@ int grib_tool_init(grib_runtime_options* options)
             set_value(user_r, "shuffle", "true");
         else {
             fprintf(stderr, "Invalid shuffle option. Deflate option needed.\n");
-            usage_and_exit();
+            usage();
+            exit(1);
         }
     }
     else
         set_value(user_r, "shuffle", "false");
 
     if (grib_options_on("R:")) {
-        const char* theArg = grib_options_get_option("R:");
+        char* theArg = grib_options_get_option("R:");
         if (!is_number(theArg)) {
             fprintf(stderr, "Invalid reference date: %s\n", theArg);
-            usage_and_exit();
+            usage();
+            exit(1);
         }
         set_value(user_r, "referencedate", theArg);
     }
@@ -4100,7 +4125,7 @@ int grib_tool_init(grib_runtime_options* options)
     }
 
     if (grib_options_on("u:")) {
-        const char* theDimension = grib_options_get_option("u:");
+        char* theDimension = grib_options_get_option("u:");
         if (!check_dimension_name(theDimension)) {
             fprintf(stderr, "Invalid dimension: \"%s\"\n", theDimension);
             exit(1);
@@ -4138,12 +4163,12 @@ int grib_tool_new_filename_action(grib_runtime_options* options, const char* fil
 
         /* process only GRIB for the moment*/
         size_t size = sizeof(buf);
-        ECCODES_ASSERT(grib_get_string(h, "identifier", buf, &size) == 0);
+        Assert(grib_get_string(h, "identifier", buf, &size) == 0);
         if (strcmp(buf, "GRIB")) {
             grib_handle_delete(h);
             continue;
         }
-        ECCODES_ASSERT(grib_get_long(h, "totalLength", &length) == 0);
+        Assert(grib_get_long(h, "totalLength", &length) == 0);
 
         g = read_field(file, h->offset, length);
 
@@ -4268,8 +4293,8 @@ int grib_tool_finalise_action(grib_runtime_options* options)
     int creation_mode = NC_CLOBBER;
 
     if (options->outfile == NULL || options->outfile->name == NULL) {
-        grib_context_log(ctx, GRIB_LOG_ERROR, "No output file. Exiting!");
-        usage_and_exit();
+        usage();
+        exit(1);
     }
 
     if (fs->count == 0) {

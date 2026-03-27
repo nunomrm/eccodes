@@ -62,49 +62,6 @@ fi
 instantaneous_field=$data_dir/reduced_gaussian_surface.grib2
 accumulated_field=$data_dir/reduced_gaussian_sub_area.grib2
 
-# ECC-1855: Bad step initialisation
-${tools_dir}/grib_set -s \
-   productDefinitionTemplateNumber=11,forecastTime=2184,indicatorOfUnitForForecastTime=1,lengthOfTimeRange=720,indicatorOfUnitForTimeRange=1,typeOfTimeIncrement=2,numberOfTimeRanges=2 \
-   $accumulated_field $temp
-${tools_dir}/grib_ls $temp
-grib_check_key_equals $temp "-p stepRange" "2184-2904"
-
-# ECC-1228: Changing template with negative forecast time
-${tools_dir}/grib_set -s stepRange=-48s--24s $accumulated_field $temp
-${tools_dir}/grib_set -s productDefinitionTemplateNumber=8 $temp $temp2
-grib_check_key_equals $temp2 "-p forecastTime,indicatorOfUnitOfTimeRange,lengthOfTimeRange,indicatorOfUnitForTimeRange" "-48 13 24 13"
-
-# ECC-1802: Relaxation of the "Step Units Rule":
-# The updated rule permits the simultaneous assignment of the same step unit to both 'stepUnits' and 'step*' keys
-in="$instantaneous_field"
-low_level_keys="forecastTime,indicatorOfUnitOfTimeRange:s"
-${tools_dir}/grib_set -s stepUnits=s,step=11s $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 s"
-${tools_dir}/grib_set -s stepUnits=m,step=11m $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 m"
-${tools_dir}/grib_set -s stepUnits=h,step=11h $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 h"
-${tools_dir}/grib_set -s step=11s,stepUnits=s $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 s"
-${tools_dir}/grib_set -s step=11m,stepUnits=m $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 m"
-${tools_dir}/grib_set -s step=11h,stepUnits=h $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 h"
-
-in="$accumulated_field"
-low_level_keys="forecastTime,indicatorOfUnitOfTimeRange:s,lengthOfTimeRange,indicatorOfUnitForTimeRange:s"
-${tools_dir}/grib_set -s stepUnits=s,stepRange=11s-181s $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 s 170 s"
-${tools_dir}/grib_set -s stepUnits=m,stepRange=11m-181m $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 m 170 m"
-${tools_dir}/grib_set -s stepUnits=h,stepRange=11h-181h $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 h 170 h"
-${tools_dir}/grib_set -s stepRange=11s-181s,stepUnits=s $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 s 170 s"
-${tools_dir}/grib_set -s stepRange=11m-181m,stepUnits=m $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 m 170 m"
-${tools_dir}/grib_set -s stepRange=11h-181h,stepUnits=h $in $temp
-grib_check_key_equals $temp "-p $low_level_keys" "11 h 170 h"
 
 # ECC-1813: Test that we can set the stepUnits without setting the step
 in="$instantaneous_field"
@@ -623,7 +580,7 @@ ${tools_dir}/grib_set -s stepUnits=s,paramId=131060 $sample_g2 $temp # probabili
 grib_check_key_equals $temp '-p indicatorOfUnitOfTimeRange,stepUnits:s,productDefinitionTemplateNumber' '13 s 9'
 
 ${tools_dir}/grib_set -s stepUnits=s,paramId=210073 $sample_g2 $temp # is_aerosol
-grib_check_key_equals $temp '-p indicatorOfUnitOfTimeRange,stepUnits:s,productDefinitionTemplateNumber' '13 s 50'
+grib_check_key_equals $temp '-p indicatorOfUnitOfTimeRange,stepUnits:s,productDefinitionTemplateNumber' '13 s 48'
 
 ${tools_dir}/grib_set -s stepUnits=s,paramId=210170 $sample_g2 $temp # is_chemical_srcsink
 grib_check_key_equals $temp '-p indicatorOfUnitOfTimeRange,stepUnits:s,productDefinitionTemplateNumber' '13 s 76'

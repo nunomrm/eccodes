@@ -10,11 +10,7 @@
 
 . ./include.ctest.sh
 
-# ---------------------------------------------------------------------
-# This is the test for JIRA issue ECC-389
-# BUFR encoding 2 values as different should be one value
-# ---------------------------------------------------------------------
-
+# Define a common label for all the tmp files
 label="bufr_ecc-389_test"
 
 fLog=${label}".log"

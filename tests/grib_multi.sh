@@ -16,7 +16,7 @@ rm -f $tmpdata
 
 parameterNumber=`${tools_dir}/grib_get -p parameterNumber -w parameterCategory=2,parameterNumber=3 ${data_dir}/multi.grib2`
 if [ -z "$parameterNumber"  ]; then
-  echo 'ERROR: grib_get parameterNumber failed'
+  echo '---------- grib_get failure'
   exit 1
 fi
 
@@ -31,7 +31,7 @@ EOF
 
 parameterNumber=`${tools_dir}/grib_filter $tmpdata.rules ${data_dir}/multi.grib2`
 if [ -z "$parameterNumber"  ]; then
-  echo 'ERROR: grib_filter failed'
+  echo '---------- grib_filter failure'
   exit 1
 fi
 

@@ -18,10 +18,10 @@ int main(int argc, char* argv[])
     grib_handle* h = NULL;
     int err = 0;
 
-    ECCODES_ASSERT(argc == 2);
+    Assert(argc == 2);
     const char* fname = argv[1];
     FILE* f = fopen(fname, "rb");
-    ECCODES_ASSERT(f);
+    Assert(f);
 
     unsigned long flags[] = {
         GRIB_KEYS_ITERATOR_SKIP_READ_ONLY,
@@ -39,12 +39,12 @@ int main(int argc, char* argv[])
         for (unsigned long i=0; i<N; ++i) {
             size_t count = 0;
             grib_keys_iterator* kiter = grib_keys_iterator_new(h, flags[i], NULL);
-            ECCODES_ASSERT(kiter);
+            Assert(kiter);
 
             while (grib_keys_iterator_next(kiter)) {
                 const char* name = grib_keys_iterator_get_name(kiter);
-                ECCODES_ASSERT(name);
-                ECCODES_ASSERT(strlen(name) > 0);
+                Assert(name);
+                Assert(strlen(name) > 0);
                 ++count;
             }
             grib_keys_iterator_delete(kiter);

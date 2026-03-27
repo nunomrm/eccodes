@@ -10,7 +10,7 @@
 . ./include.ctest.sh
 
 #Define a common label for all the tmp files
-label="examples_c_bufr_expanded"
+label="bufr_expanded_test_c"
 
 #Prepare tmp file
 fTmp=${label}.tmp.txt

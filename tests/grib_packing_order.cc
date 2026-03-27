@@ -24777,6 +24777,13 @@ const double values[] = {
     0.0000028036, 0.0000028071, 0.0000028152, 0.0000028178, 0.0000028148
 };
 
+static void usage(const char* prog)
+{
+    printf("Usage: %s packingType packingStage outfile\n", prog);
+    printf("packingStage: either packing_type_before_values or values_before_packing_type\n");
+    exit(1);
+}
+
 typedef enum
 {
     PACKING_TYPE_BEFORE_VALUES,
@@ -24786,8 +24793,6 @@ typedef enum
 
 #define EPSILON 1e-5
 
-// Usage: prog packingType packingStage outfile
-// packingStage: either packing_type_before_values or values_before_packing_type
 int main(int argc, char** argv)
 {
     size_t values_len           = sizeof(values) / sizeof(values[0]);
@@ -24799,7 +24804,7 @@ int main(int argc, char** argv)
     char* outfile_name;
     int check = 1;
 
-    if (argc != 4) return 1;
+    if (argc != 4) usage(argv[0]);
 
     packing_type = argv[1];
     if (strcmp(argv[2], "packing_type_before_values") == 0)
@@ -24807,13 +24812,13 @@ int main(int argc, char** argv)
     else if (strcmp(argv[2], "values_before_packing_type") == 0)
         packing_stage = VALUES_BEFORE_PACKING_TYPE;
     else
-        return 1;
+        exit(1);
 
     outfile_name = argv[3];
 
     fprintf(stderr, "Using sample_filename = %s\n", sample_filename);
     h = grib_handle_new_from_samples(0, sample_filename);
-    ECCODES_ASSERT(h);
+    Assert(h);
 
     if (strcmp(packing_type, "grid_second_order") == 0 && packing_stage == VALUES_BEFORE_PACKING_TYPE) {
         check = 0; /* TDOD */
@@ -24856,7 +24861,7 @@ int main(int argc, char** argv)
             GRIB_CHECK(grib_get_long(h, "offsetBeforeData", &offsetBeforeData), 0);
             calc = (offsetAfterData - offsetBeforeData) * 8.0 / values_len;
             printf("bitsPerValue calculated as = (offsetAfterData - offsetBeforeData)*8/numValues = %g\n", calc);
-            ECCODES_ASSERT(calc == 16 || calc == 32 || calc == 64);
+            Assert(calc == 16 || calc == 32 || calc == 64);
         }
         free(vals);
     }

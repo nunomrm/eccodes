@@ -68,7 +68,7 @@ int grib_tool_init(grib_runtime_options* options)
     int ret     = 0;
     double min = 0, max = 0;
     int i   = 0;
-    const char* p = NULL;
+    char* p = NULL;
 
     options->print_header        = 0;
     options->print_statistics    = 0;
@@ -101,6 +101,7 @@ int grib_tool_init(grib_runtime_options* options)
                     exit(1);
                 }
             }
+            Assert(p);
             if (p && *p == ',') {
                 p++;
                 options->latlon_mask = strdup(p);

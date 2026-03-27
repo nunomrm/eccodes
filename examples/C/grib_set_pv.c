@@ -19,6 +19,12 @@
 #include <assert.h>
 #include "eccodes.h"
 
+static void usage(const char* prog)
+{
+    fprintf(stderr, "usage: %s in out\n", prog);
+    exit(1);
+}
+
 int main(int argc, char** argv)
 {
     int err       = 0;
@@ -27,14 +33,14 @@ int main(int argc, char** argv)
     double pv[4]  = { 1, 2, 3, 4 };
     size_t pvsize = 4;
 
-    FILE* in            = NULL;
-    const char* infile  = NULL;
-    FILE* out           = NULL;
-    const char* outfile = NULL;
-    codes_handle* h     = NULL;
-    const void* buffer  = NULL;
+    FILE* in           = NULL;
+    char* infile       = NULL;
+    FILE* out          = NULL;
+    char* outfile      = NULL;
+    codes_handle* h    = NULL;
+    const void* buffer = NULL;
 
-    if (argc != 3) return 1;
+    if (argc != 3) usage(argv[0]);
     infile  = argv[1];
     outfile = argv[2];
 

@@ -1,15 +1,7 @@
 #!/bin/sh
 
-# (C) Copyright 2005- ECMWF.
-#
-# This software is licensed under the terms of the Apache Licence Version 2.0
-# which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
-#
-# In applying this licence, ECMWF does not waive the privileges and immunities granted to it by
-# virtue of its status as an intergovernmental organisation nor does it submit to any jurisdiction.
-#
-
-# Check nothing bombs when changing packing
+# --- check nothing bombs when changing packing
+# ---  for now limited to just a few packing schemes
 
 . ./include.ctest.sh
 
@@ -44,7 +36,7 @@ test_packing() {
     grib=$1
 
     if [ ! -f $grib ]; then
-        echo "ERROR: Input data missing"
+        echo "Input data missing"
         exit 1
     fi
 
@@ -56,7 +48,7 @@ test_packing() {
         result=`${tools_dir}/grib_get -p packingType $temp`
 
         if [ "$result" != "$packing" ]; then
-            echo "ERROR: Setting packing did not go right"
+            echo "Setting packing did not go right"
             exit 1
         fi
 
@@ -152,15 +144,9 @@ fi
 # grid_simple_log_preprocessing
 # -----------------------------
 input=${data_dir}/sample.grib2
-${tools_dir}/grib_set -r -s packingType=grid_simple_log_preprocessing $input $temp 2> $temp_err
+${tools_dir}/grib_set -r -s packingType=grid_simple_log_preprocessing $input $temp
 grib_check_key_equals $temp packingType 'grid_simple_log_preprocessing'
 ${tools_dir}/grib_compare -c data:n -R packedValues=2e-6 $input $temp
-# ECC-1897
-grep -q "ECCODES WARNING.*is experimental" $temp_err
-
-${tools_dir}/grib_set -r -s packingType=grid_simple_matrix $input $temp 2> $temp_err
-grep -q "ECCODES WARNING.*is experimental" $temp_err
-
 
 # Large constant fields
 # -----------------------

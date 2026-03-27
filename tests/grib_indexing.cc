@@ -9,6 +9,12 @@
  */
 #include "grib_api.h"
 
+static void usage(const char* prog)
+{
+    printf("usage: %s infile\n", prog);
+    exit(1);
+}
+
 int main(int argc, char* argv[])
 {
     grib_index* index = NULL;
@@ -16,14 +22,14 @@ int main(int argc, char* argv[])
     char* infile      = NULL;
     long *steps, *levels, *numbers; /* arrays */
     char** shortNames = NULL;
-    size_t i, j, k, l;
+    int i, j, k, l;
     size_t stepSize, levelSize, shortNameSize, numberSize;
     long oStep, oLevel, oNumber;
     char oShortName[200];
     size_t lenShortName = 200;
     int ret = 0, count = 0;
 
-    if (argc != 2) return 1;
+    if (argc != 2) usage(argv[0]);
     infile = argv[1];
 
     printf("indexing...\n");

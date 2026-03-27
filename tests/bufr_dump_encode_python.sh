@@ -13,11 +13,6 @@
 # Define a common label for all the tmp files
 label="bufr_dump_encode_python_test"
 
-if [ $ECCODES_ON_WINDOWS -eq 1 ]; then
-    echo "$0: This test is currently disabled on Windows"
-    exit 0
-fi
-
 # Create log file
 fLog=temp.${label}".log"
 rm -f $fLog
@@ -62,14 +57,5 @@ do
   rm -f $tempSrc $tempBufr
 done
 
-# Special cases
-# BUFR with non-ECMWF local section (bufrHeaderCentre = 78)
-file=uegabe.bufr
-tempSrc=temp.$label.$file.py
-${tools_dir}/bufr_dump -Epython ${data_dir}/bufr/$file > $tempSrc 2>$fLog
-grep -q "Cannot generate code for section 2" $fLog
-
-
-# Clean up
 cd $test_dir
 rm -fr $tempDir

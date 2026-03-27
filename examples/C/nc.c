@@ -9,7 +9,7 @@
  */
 #include "eccodes.h"
 
-void usage(const char* prog)
+void usage(char* prog)
 {
     printf("usage: %s in.nc\n", prog);
     exit(1);

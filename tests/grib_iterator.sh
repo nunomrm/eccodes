@@ -10,10 +10,6 @@
 
 . ./include.ctest.sh
 
-if [ $HAVE_GEOGRAPHY -eq 0 ]; then
-    exit 0
-fi
-
 label="grib_iterator_test"
 tempText=temp.$label.txt
 tempGrib=temp.$label.grib
@@ -54,12 +50,37 @@ ${tools_dir}/grib_get_data "$samp_dir/sh_ml_grib2.tmpl" > $tempText
 ${tools_dir}/grib_get_data $samp_dir/reduced_rotated_gg_pl_320_grib1.tmpl > $tempText
 ${tools_dir}/grib_get_data $samp_dir/reduced_rotated_gg_pl_320_grib2.tmpl > $tempText
 ECCODES_DEBUG=-1 ${tools_dir}/grib_get_data ${data_dir}/reduced_gaussian_sub_area.grib2 > $tempText 2>&1
-if grep -q "sub-area num points=53564" "$tempText" || grib_check_key_equals "${data_dir}/reduced_gaussian_sub_area.grib2" numberOfDataPoints 53564
-then
-    : # success
-else
-    exit 42
-fi
+grep -q "sub-area num points=53564" $tempText
+
+
+# ECC-1642: badly encoded regular grids
+# -------------------------------------
+${tools_dir}/grib_set -s Ni=33 $samp_dir/GRIB2.tmpl $tempGrib
+set +e
+${tools_dir}/grib_get_data $tempGrib > $tempText 2>&1
+status=$?
+set -e
+[ $status -ne 0 ]
+grep -q "Grid description is wrong or inconsistent" $tempText
+
+
+${tools_dir}/grib_set -s Ni=MISSING $samp_dir/GRIB2.tmpl $tempGrib
+set +e
+${tools_dir}/grib_get_data $tempGrib > $tempText 2>&1
+status=$?
+set -e
+[ $status -ne 0 ]
+grep -q "Grid description is wrong or inconsistent" $tempText
+
+
+set +e
+${tools_dir}/grib_ls -s Ni=missing  -j -p latLonValues $data_dir/sample.grib2 > $tempText 2>&1
+status=$?
+set -e
+[ $status -ne 0 ]
+grep -q "Key Ni cannot be 'missing' for a regular grid" $tempText
+grep -q "latlonvalues: Unable to create iterator" $tempText
+
 
 # -w option
 input=$data_dir/tigge_cf_ecmwf.grib2
@@ -78,6 +99,38 @@ ${tools_dir}/grib_get_data -p referenceValue $input > $tempText
 input=$data_dir/sample.grib2
 ${tools_dir}/grib_get_data -p scaleFactorOfEarthMajorAxis $input > $tempText
 
+# ------------------------
+# Bad key
+# ------------------------
+input=$data_dir/sample.grib2
+${tools_dir}/grib_get_data -f -p nonexistingkey $input > $tempText
+grep -q "not found" $tempText
+
+
+# ------------------------
+# Bad options
+# ------------------------
+input=$data_dir/sample.grib2
+set +e
+${tools_dir}/grib_get_data -Lxxx $input > $tempText 2>&1
+status=$?
+set -e
+[ $status -ne 0 ]
+grep -q "Invalid lats/lons format option" $tempText
+
+
+# ------------------------
+# Unreadable message
+# ------------------------
+echo GRIB > $tempGrib
+set +e
+${tools_dir}/grib_get_data $tempGrib > $tempText 2>&1
+status=$?
+set -e
+[ $status -ne 0 ]
+cat $tempText
+grep -q "unreadable message" $tempText
+
 # Legacy Gaussian sub-area (produced by old ProdGen)
 # See ECC-906:
 #   grib_get_data not working correctly with old-style sub-areas of reduced grids
@@ -94,12 +147,7 @@ fi
 # Iterate with DEBUG on
 input=$ECCODES_SAMPLES_PATH/reduced_gg_pl_32_grib2.tmpl
 ECCODES_DEBUG=1 ${tools_dir}/grib_get_data $input > $tempText 2>&1
-if grep -q "global num points=6114" "$tempText" || grib_check_key_equals "$input" numberOfDataPoints 6114
-then
-    : # success
-else
-    exit 42
-fi
+grep "global num points=6114" $tempText
 
 
 # Clean up

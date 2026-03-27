@@ -23,12 +23,12 @@ cd ${examples_dir}
 
 if [ -z "${GRIB_API_INCLUDE}" ]
 then 
-  GRIB_API_INCLUDE=`pwd`/src/eccodes
+  GRIB_API_INCLUDE=`pwd`/src
 fi
 
 if [ -z "${GRIB_API_LIB}" ]
 then 
-  GRIB_API_LIB=`pwd`/src/eccodes
+  GRIB_API_LIB=`pwd`/src
 fi
 
 set -u

@@ -18,26 +18,22 @@ tempGrib="temp.$label.grib"
 tempOut="temp.$label.txt"
 tempRef="temp.$label.ref"
 
-sample_grib2=$ECCODES_SAMPLES_PATH/GRIB2.tmpl
-
-
 echo "Test with nonexistent keys. Note spelling of centre!"
 # ---------------------------------------------------------
-input=${data_dir}/tigge_pf_ecmwf.grib2
 cat >${data_dir}/nonexkey.rules <<EOF
  set center="john";
 EOF
 # Invoke without -f i.e. should fail if error encountered
 set +e
-${tools_dir}/grib_filter ${data_dir}/nonexkey.rules $input 2> $REDIRECT > $REDIRECT
+${tools_dir}/grib_filter ${data_dir}/nonexkey.rules ${data_dir}/tigge_pf_ecmwf.grib2 2> $REDIRECT > $REDIRECT
 if [ $? -eq 0 ]; then
-   echo "ERROR: grib_filter should have failed if key not found" >&2
+   echo "grib_filter should have failed if key not found" >&2
    exit 1
 fi
 set -e
 
 # Now repeat with -f option (do not exit on error)
-${tools_dir}/grib_filter -f ${data_dir}/nonexkey.rules $input 2> $REDIRECT > $REDIRECT
+${tools_dir}/grib_filter -f ${data_dir}/nonexkey.rules ${data_dir}/tigge_pf_ecmwf.grib2 2> $REDIRECT > $REDIRECT
 
 rm -f ${data_dir}/nonexkey.rules
 
@@ -61,7 +57,7 @@ cat >$tempFilt <<EOF
   assert(edition == 0);
 EOF
 set +e
-${tools_dir}/grib_filter $tempFilt $sample_grib2 2> $tempOut
+${tools_dir}/grib_filter $tempFilt $ECCODES_SAMPLES_PATH/GRIB2.tmpl 2> $tempOut
 status=$?
 set -e
 [ $status -ne 0 ]
@@ -70,8 +66,10 @@ grep "Assertion failure" $tempOut
 
 # Bad write
 # ---------
+input=$ECCODES_SAMPLES_PATH/GRIB2.tmpl
+
 set +e
-echo 'write(-10);' | ${tools_dir}/grib_filter -o $tempGrib - $sample_grib2 > $tempOut 2>&1
+echo 'write(-10);' | ${tools_dir}/grib_filter -o $tempGrib - $input > $tempOut 2>&1
 status=$?
 set -e
 [ $status -ne 0 ]
@@ -79,33 +77,12 @@ grep -q "Invalid argument" $tempOut
 
 # Bad write
 # ----------
-input="${samp_dir}/GRIB2.tmpl"
 set +e
-echo 'write "/";' | ${tools_dir}/grib_filter - $sample_grib2 > $tempOut 2>&1
+echo 'write "/";' | ${tools_dir}/grib_filter - $input > $tempOut 2>&1
 status=$?
 set -e
 [ $status -ne 0 ]
 grep -q "Unable to open file" $tempOut
-
-
-# Bad print
-# ----------
-input="${samp_dir}/GRIB2.tmpl"
-set +e
-echo 'print ("/") "should fail";' | ${tools_dir}/grib_filter - $sample_grib2 > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "IO ERROR" $tempOut
-
-# Print nonexistent key
-# ----------------------
-cat >$tempFilt <<EOF
-  print "[opeth]";
-EOF
-ECCODES_DEBUG=1 ${tools_dir}/grib_filter -f $tempFilt $sample_grib2 > $tempOut 2>&1
-grep "Problem using print with key.*opeth" $tempOut
-
 
 # Signed bits
 # -----------
@@ -123,42 +100,11 @@ set -e
 # Non existent filter
 # --------------------
 set +e
-${tools_dir}/grib_filter a_non_existent_filter_file $sample_grib2 > $tempOut 2>&1
+${tools_dir}/grib_filter a_non_existent_filter_file $ECCODES_SAMPLES_PATH/GRIB2.tmpl > $tempOut 2>&1
 status=$?
 set -e
 [ $status -ne 0 ]
 grep -q "Cannot include file" $tempOut
-
-# Functor not implemented
-# -------------------------
-cat >$tempFilt <<EOF
-  if (unicorn(pl) == 1) { print "Say what?"; }
-EOF
-set +e
-${tools_dir}/grib_filter $tempFilt $sample_grib2 > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "ECCODES ERROR.*failed for 'unicorn'" $tempOut
-grep -q "Function not yet implemented" $tempOut
-
-# Direction Increment
-# --------------------
-input="${samp_dir}/GRIB1.tmpl"
-cat >$tempFilt <<EOF
-  set ijDirectionIncrementGiven = 0;
-  set Ni = 1;
-  set Nj = 1;
-  set values = { 0 };
-  print "[jDirectionIncrementInDegrees]";
-EOF
-set +e
-${tools_dir}/grib_filter $tempFilt $input 2> $tempOut
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "Cannot compute lat/lon increments. Not enough points" $tempOut
-
 
 
 # Clean up

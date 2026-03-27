@@ -10,6 +10,8 @@
 
 . ./include.ctest.sh
 
+REDIRECT=/dev/null
+
 label="grib_run_length_packing_test"
 tempGrib=temp.$label.grib
 tempLog=temp.$label.log
@@ -37,11 +39,7 @@ $EXEC ${test_dir}/grib_run_length_packing $tempGrib
 unset ECCODES_DEBUG
 
 ${tools_dir}/grib_dump -O $tempGrib
-
-if [ $HAVE_GEOGRAPHY -eq 1 ]; then
-    ${tools_dir}/grib_get_data -mXXX $tempGrib
-fi
-
+${tools_dir}/grib_get_data -mXXX $tempGrib
 grib_check_key_equals $tempGrib packingType grid_run_length
 
 stats=`${tools_dir}/grib_get -M -F%.1f -p min,max,avg $tempGrib`

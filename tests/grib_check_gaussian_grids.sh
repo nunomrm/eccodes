@@ -91,7 +91,7 @@ ${tools_dir}/grib_check_gaussian_grid -f -v $tempGrib 2> $tempText
 status=$?
 set -e
 [ $status -eq 1 ]
-grep -q "Error: Sum of pl array 50662 does not match size of values array 44" $tempText
+grep -q "Error: Sum of pl array 50662 does not match numberOfValues 44" $tempText
 
 # Octahedral
 # set +e
@@ -112,18 +112,10 @@ set -e
 [ $status -eq 1 ]
 
 ${tools_dir}/grib_check_gaussian_grid -v $data_dir > $tempText
-grep -q "is a directory" $tempText
+grep -q "not a regular file" $tempText
 
 ${tools_dir}/grib_check_gaussian_grid -v $ECCODES_SAMPLES_PATH/GRIB2.tmpl > $tempText
 grep -q "ignoring" $tempText
-
-# Bad input
-set +e
-${tools_dir}/grib_check_gaussian_grid $data_dir/bad.grib > $tempText 2>&1
-status=$?
-set -e
-[ $status -eq 1 ]
-grep -q "Wrong message length" $tempText
 
 
 # Clean up

@@ -15,7 +15,7 @@
 # ---------------------------------------------------------
 label="grib_data_quality_test"
 tempOut=temp.1.${label}.out
-tempLog=temp.1.${label}.log
+temp2=temp.2.${label}.out
 tempErr=temp.${label}.err
 tempGrib1=temp.${label}.grib1
 tempGrib2=temp.${label}.grib2
@@ -88,10 +88,15 @@ grep -q 'allowable limit' $tempErr
 
 echo "Test limits which are doubles..."
 # -------------------------------------
-pid=262140 # has limits -3.5 and +3.5
+pid=151131 # has limits -3.5 and +3.5
+${tools_dir}/grib_set -s paramId=$pid $input1 $tempGrib1
 ${tools_dir}/grib_set -s paramId=$pid $input2 $tempGrib2
+minval1=`${tools_dir}/grib_get -p param_value_min:d $tempGrib1`
+maxval1=`${tools_dir}/grib_get -p param_value_max:d $tempGrib1`
 minval2=`${tools_dir}/grib_get -p param_value_min:d $tempGrib2`
 maxval2=`${tools_dir}/grib_get -p param_value_max:d $tempGrib2`
+[ "$minval1" = "-3.5" ]
+[ "$maxval1" = "3.5"  ]
 [ "$minval2" = "-3.5" ]
 [ "$maxval2" = "3.5"  ]
 
@@ -99,12 +104,16 @@ maxval2=`${tools_dir}/grib_get -p param_value_max:d $tempGrib2`
 grib_check_key_equals $tempGrib2 'param_value_min:s,param_value_max:s' '-3.5 3.5'
 
 set +e
+${tools_dir}/grib_set -s scaleValuesBy=1.1 $tempGrib1 $tempOut 2>$tempErr
+stat1=$?
 ${tools_dir}/grib_set -s scaleValuesBy=1.1 $tempGrib2 $tempOut 2>$tempErr
 stat2=$?
 set -e
+[ $stat1 -ne 0 ]
 [ $stat2 -ne 0 ]
 
 # Should succeed. Change paramId first and then scale all values down
+${tools_dir}/grib_set -s paramId=$pid,scaleValuesBy=0.01 $input1 $tempOut
 ${tools_dir}/grib_set -s paramId=$pid,scaleValuesBy=0.01 $input2 $tempOut
 
 echo "Test close to the limit..."
@@ -114,23 +123,28 @@ ${tools_dir}/grib_set -s paramId=$pid,values=1 $sample_g2 $tempGrib2
 ${tools_dir}/grib_set -s scaleValuesBy=3 $tempGrib2 $tempOut # OK
 set +e
 ${tools_dir}/grib_set -s scaleValuesBy=3.6 $tempGrib2 $tempOut
-status=$?
+set -e
+[ $status -ne 0 ]
+
+${tools_dir}/grib_set -s edition=1 $tempGrib2 $tempGrib1
+${tools_dir}/grib_set -s scaleValuesBy=-3 $tempGrib1 $tempOut # OK
+set +e
+${tools_dir}/grib_set -s scaleValuesBy=-3.55 $tempGrib1 $tempOut
 set -e
 [ $status -ne 0 ]
 
 
-# echo "Test limits with steps..."
-# # -----------------------------
+echo "Test limits with steps..."
+# -----------------------------
 input1=$ECCODES_SAMPLES_PATH/reduced_gg_pl_48_grib1.tmpl
-# # This sets the minimum to 1.1 but this should work for step=0
-# ${tools_dir}/grib_set -s step=0,paramId=121,scaleValuesBy=1.1 $input1 $tempOut
+# This sets the minimum to 1.1 but this should work for step=0
+${tools_dir}/grib_set -s step=0,paramId=121,scaleValuesBy=1.1 $input1 $tempOut
 
-# # But it must fail when step > 0
-# set +e
-# ${tools_dir}/grib_set -s step=6,paramId=121,scaleValuesBy=1.1 $input1 $tempOut
-# status=$?
-# set -e
-# [ $status -ne 0 ]
+# But it must fail when step > 0
+set +e
+${tools_dir}/grib_set -s step=6,paramId=121,scaleValuesBy=1.1 $input1 $tempOut
+set -e
+[ $status -ne 0 ]
 
 
 echo "Override the defaults..."
@@ -151,6 +165,21 @@ cat > $tempDir/param_limits.def <<EOF
     273   = { paramId=130; }
  } : double_type, hidden;
 EOF
+
+# High 2m temperature (paramId=167) should succeed
+export ECCODES_GRIB_DATA_QUALITY_CHECKS=1
+export ECCODES_EXTRA_DEFINITION_PATH=$test_dir/$tempDir
+${tools_dir}/grib_set -s paramId=167,scaleValuesBy=1000 $input1 $tempOut
+
+# Spectral temperature (paramId=130) should fail
+sh_sample="$ECCODES_SAMPLES_PATH/sh_sfc_grib1.tmpl"
+grib_check_key_equals $sh_sample "packingType,paramId" "spectral_complex 130"
+set +e
+${tools_dir}/grib_copy -r $sh_sample $tempGrib1
+status=$?
+set -e
+[ $status -ne 0 ]
+
 
 
 # Set limits based on a more complex condition
@@ -180,23 +209,6 @@ status=$?
 set -e
 [ $status -ne 0 ]
 unset ECCODES_EXTRA_DEFINITION_PATH
-
-
-# ECC-2141: Disable data quality checks when setting packingType
-# --------------------------------------------------------------
-if [ $HAVE_AEC -eq 1 ]; then
-   unset ECCODES_GRIB_DATA_QUALITY_CHECKS
-   input=${data_dir}/reduced_gaussian_surface.grib2
-   grib_check_key_equals $input packingType grid_simple
-   ${tools_dir}/grib_set -s scaleValuesBy=100 $input $tempOut
-   ECCODES_GRIB_DATA_QUALITY_CHECKS=1 ${tools_dir}/grib_set -s packingType=grid_ccsds $tempOut $tempGrib2 > $tempLog 2>&1
-   if [ -s $tempLog ]; then
-      # -s = True if file exists and has a size greater than zero
-      echo "Error: No output should have been generated!"
-      exit 1
-   fi
-   grib_check_key_equals $tempGrib2 packingType grid_ccsds
-fi
 
 
 # Check CCSDS encoding too
@@ -237,4 +249,4 @@ grep -q "Invalid metadata: name='Experimental product'" $tempErr
 
 # Clean up
 rm -rf $tempDir
-rm -f $tempOut $tempErr $tempGrib1 $tempGrib2 $tempLog
+rm -f $tempOut $tempErr $tempGrib1 $tempGrib2

@@ -11,57 +11,49 @@
 /*
  * Description: Reads a GRIB message from file, measures time taken
  */
-
-
+#include <stdio.h>
 #include "grib_api_internal.h"
-
-#include <chrono>
-#include <iostream>
-using namespace std::chrono;
-using std::cout, std::cerr, std::endl;
 
 int main(int argc, char** argv)
 {
-    int err = 0;
-    size_t values_len = 0;
-    double* values = NULL;
-    #ifdef DEBUG
-    const auto duration_max = std::chrono::milliseconds(1500);
-    #else
-    const auto duration_max = std::chrono::milliseconds(600);
-    #endif
+    grib_timer* tes = grib_get_timer(0, "decoding", 0, 0);
+    FILE* in        = NULL;
+    int err = 0, i = 0;
+    grib_handle* h            = NULL;
+    size_t values_len         = 0;
+    double* values            = NULL;
+    double duration_actual    = 0;
+    const double duration_max = 3.6; /* seconds */
     const int num_repetitions = 100;
 
     if (argc < 2) return 1;
 
-    FILE* in = fopen(argv[1], "rb");
-    ECCODES_ASSERT(in);
+    in = fopen(argv[1], "rb");
+    Assert(in);
 
-    // create new handle
+    /* create new handle */
     err = 0;
-    grib_handle* h = grib_handle_new_from_file(0, in, &err);
-    ECCODES_ASSERT(h);
+    h   = grib_handle_new_from_file(0, in, &err);
+    Assert(h);
 
-    // get the size of the values array
+    /* get the size of the values array*/
     GRIB_CHECK(grib_get_size(h, "values", &values_len), 0);
 
     values = (double*)malloc(values_len * sizeof(double));
 
-    // get data values and time it
-    auto start = high_resolution_clock::now();
-    for (int i = 0; i < num_repetitions; i++) {
+    /* get data values*/
+    grib_timer_start(tes);
+    for (i = 0; i < num_repetitions; i++) {
         GRIB_CHECK(grib_get_double_array(h, "values", values, &values_len), 0);
     }
-    auto stop = high_resolution_clock::now();
-    auto duration_actual = duration_cast<milliseconds>(stop - start);
-
+    grib_timer_stop(tes, 0);
+    duration_actual = grib_timer_value(tes);
     if (duration_actual > duration_max) {
-        cerr << "ERROR: Decoding took longer than expected! actual time=" << duration_actual.count() <<
-                " ms, expected " << duration_max.count() << " ms" << endl;
+        fprintf(stderr, "Decoding took longer than expected! actual time=%g, expected to take less than %g seconds",
+                duration_actual, duration_max);
         return 1;
     }
-    cout << "Test passed. Actual decode time  = " << duration_actual.count() << " ms" <<endl;
-    cout << "Test passed. Maximum decode time = " << duration_max.count() << " ms" <<endl;
+    printf("Test passed. Actual decode time=%g\n", duration_actual);
     free(values);
     grib_handle_delete(h);
     fclose(in);

@@ -1,3 +1,4 @@
-alias mars.step     = stepRange;
+alias   mars.step     = stepRange;
+meta marsQuantile sprintf("%d:%d",perturbationNumber,numberOfForecastsInEnsemble);
+alias   mars.quantile = marsQuantile;
 
-include "mars/mars.quantile.def"

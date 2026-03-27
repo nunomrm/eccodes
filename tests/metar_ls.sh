@@ -58,11 +58,4 @@ ${tools_dir}//metar_ls -pCCCC,latitude,longitude,dateTime,elevation,temperature,
 
 diff $ref_ls $res_ls >$REDIRECT 2> $REDIRECT
 
-# Test assert and print statements within definitions
-# See metar/boot.def
-# ---------------------------------------------------
-ECCODES_DEBUG=-1 ${tools_dir}/metar_ls -wcount=1 $f > $fTmp
-grep -q "Testing: identifier=METAR" $fTmp
-
-# Clean up
-rm -f $fLog $res_ls $fTmp
+rm -f $fLog $res_ls 

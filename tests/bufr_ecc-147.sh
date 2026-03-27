@@ -10,11 +10,7 @@
 
 . ./include.ctest.sh
 
-# ---------------------------------------------------------------------
-# This is the test for JIRA issue ECC-147
-# keys_iterator does not iterate on BUFR data keys
-# ---------------------------------------------------------------------
-
+# Define a common label for all the tmp files
 label="bufr_ecc-147_test"
 
 tempBufr=temp.$label.bufr

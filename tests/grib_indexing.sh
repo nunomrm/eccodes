@@ -50,10 +50,6 @@ key name = mars.class
 values = od
 key name = mars.type
 values = pf
-key name = mars.channel
-values = undef
-key name = mars.generation
-values = undef
 key name = mars.step
 values = 12, 24, 48, 60
 key name = mars.param
@@ -86,23 +82,9 @@ key name = mars.range
 values = undef
 key name = mars.refdate
 values = undef
-key name = mars.reftime
-values = undef
 key name = mars.direction
 values = undef
 key name = mars.frequency
-values = undef
-key name = mars.offdate
-values = undef
-key name = mars.offtime
-values = undef
-key name = mars.activity
-values = undef
-key name = mars.dataset
-values = undef
-key name = mars.tile
-values = undef
-key name = mars.tileattribute
 values = undef
 Index count = 384
 EOF
@@ -176,9 +158,6 @@ rm -rf $temp_dir_A
 ${tools_dir}/grib_index_build -N -o $tempIndex1 $sample1 > /dev/null
 ${tools_dir}/grib_dump $tempIndex1 >/dev/null
 
-# With DEBUG enabled
-# --------------------
-ECCODES_DEBUG=-1 ${tools_dir}/grib_index_build -N -o $tempIndex1 $sample1 > /dev/null
 
 # ECC-1773: GRIB2 multi-field messages
 # -------------------------------------
@@ -226,5 +205,5 @@ grep -q "End of resource reached" $tempOut
 
 
 # Clean up
-rm -f $temp $tempOut $tempRef
+rm -f $tempOut $tempRef
 rm -f $tempIndex $tempIndex1 $tempIndex2 $tempGribFile1 $tempGribFile2

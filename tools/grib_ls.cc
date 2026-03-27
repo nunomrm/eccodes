@@ -17,7 +17,7 @@ grib_option grib_options[] = {
     { "F:", 0, 0, 1, 1, "%g" },
     { "P:", 0, 0, 0, 1, 0 },
     { "w:", 0, 0, 0, 1, 0 },
-    { "j", 0, "JSON output.\n", 0, 1, 0 },
+    { "j", 0, "JSON output\n", 0, 1, 0 },
     { "B:", 0, 0, 0, 1, 0 },
     { "l:", 0, 0, 0, 1, 0 },
     { "s:", 0, 0, 0, 1, 0 },
@@ -61,7 +61,6 @@ static int mode        = 0;
 static int json_latlon       = 0;
 static int first_handle      = 1;
 static grib_nearest* nearest = NULL;
-static bool json_nonempty_output = false; // ECC-2210
 
 int main(int argc, char* argv[])
 {
@@ -90,7 +89,7 @@ int grib_tool_init(grib_runtime_options* options)
     int ret     = 0;
     double min = 0, max = 0;
     int i   = 0;
-    const char* p = NULL;
+    char* p = NULL;
     if (options->latlon && grib_options_on("j")) {
         options->verbose = 0;
         json_latlon      = 1;
@@ -123,6 +122,7 @@ int grib_tool_init(grib_runtime_options* options)
                     exit(1);
                 }
             }
+            Assert(p);
             if (p && *p == ',') {
                 p++;
                 options->latlon_mask = strdup(p);
@@ -371,21 +371,18 @@ int grib_tool_new_handle_action(grib_runtime_options* options, grib_handle* h)
     }
 
     if (!json_latlon && options->json_output) {
+        if (options->current_infile && options->current_infile->name) {
+            size_t len = strlen(options->current_infile->name);
+            grib_set_string(h, "file", options->current_infile->name, &len);
+        }
         if (!first_handle && options->handle_count > 1) {
             fprintf(stdout, ",\n");
         }
-        if (first_handle) {
+        if (options->json_output && first_handle) {
             fprintf(stdout, "{ \"messages\" : [ \n");
             first_handle = 0;
-            json_nonempty_output = true;
         }
     }
-
-    if (options->current_infile && options->current_infile->name) {
-        size = strlen(options->current_infile->name);
-        grib_set_string(h, "file", options->current_infile->name, &size);
-    }
-
     new_handle = "\n,";
     return 0;
 }
@@ -431,13 +428,8 @@ int grib_tool_finalise_action(grib_runtime_options* options)
         }
     }
 
-    if (!json_latlon && options->json_output) {
-        // ECC-2210: Check if there was some JSON output
-        if (json_nonempty_output)
-            fprintf(stdout, "\n]}\n");
-        else
-            fprintf(stdout, "{ \"messages\" : [\n]}\n");
-    }
+    if (!json_latlon && options->json_output)
+        fprintf(stdout, "\n]}\n");
 
     if (nearest)
         grib_nearest_delete(nearest);

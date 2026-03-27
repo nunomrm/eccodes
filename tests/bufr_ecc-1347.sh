@@ -10,10 +10,7 @@
 
 . ./include.ctest.sh
 
-# ---------------------------------------------------------------------
-# This is the test for JIRA issue ECC-1347
-# BUFR crash: malloc failure during encoding
-# ---------------------------------------------------------------------
+set -u
 
 label="bufr_ecc-1347_test"
 tempBufr=temp.$label.bufr

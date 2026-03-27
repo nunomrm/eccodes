@@ -4,6 +4,7 @@
 configure_file( include.ctest.sh.in  include.ctest.sh @ONLY )
 
 execute_process( COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/utils.sh   ${CMAKE_CURRENT_BINARY_DIR} )
+execute_process( COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/number_compare.pl ${CMAKE_CURRENT_BINARY_DIR} )
 
 # Build the executables used by test scripts
 ################################################
@@ -12,7 +13,6 @@ list(APPEND test_c_bins
     wmo_read_bufr_from_file
     wmo_read_gts_from_file
     wmo_read_any_from_file
-    wmo_read_any_from_file_with_offset
     wmo_read_any_from_stream
     grib_bpv_limit
     grib_double_cmp
@@ -27,10 +27,10 @@ list(APPEND test_c_bins
     grib_set_large_message_fail
     unit_tests
     bufr_keys_iter
-    bufr_keys_iter_header
     grib_keys_iter
     grib_keys_iter_skip
     grib_geo_iter
+    gauss_sub
     grib_nearest_test
     grib_util_set_spec
     grib_util_set_spec2
@@ -42,20 +42,13 @@ list(APPEND test_c_bins
     grib_set_force
     grib_run_length_packing
     grib_partial_message
-    grib_codedValues_as_bytes
+    grib_ecc-386
     grib_ecc-1467
     grib_ecc-1431
     grib_ecc-1433
     grib_ecc-1764
-    grib_ecc-2005
-    grib_ecc-2019
-    grib_ecc-2034
-    grib_ecc-2045
-    grib_ecc-2188
     bufr_ecc-517
     bufr_ecc-1288
-    bufr_ecc-2011
-    bufr_edition0
     bufr_get_element
     bufr_extract_headers
     bufr_check_descriptors
@@ -68,6 +61,7 @@ list(APPEND test_c_bins
     codes_codetable
     codes_get_string
     grib_sh_ieee64
+    grib_ieee
     grib_set_bytes
     grib_copy_message
     grib_packing_order
@@ -107,23 +101,20 @@ if( HAVE_BUILD_TOOLS )
         grib_calendar
         grib_md5
         grib_cfNames
+        grib_ifsParam
         grib_packing_order
         filter_substr
-        filter_contains
-        filter_size
-        filter_is_one_of
         filter_is_in_list
         filter_transient_darray
+        grib_uerra
         grib_ecpoint
         grib_s2s
         grib_fire
         grib_generalised_tiles
         # grib_true_imagery
         grib2_wave_spectra
-        grib2_probability
+        grib_element
         grib_suppressed
-        grib_destine_mars_keys
-        grib_destine_test_mars_keys
         grib_2nd_order_numValues
         grib_ecc-136
         grib_ecc-530
@@ -152,55 +143,34 @@ if( HAVE_BUILD_TOOLS )
         grib_ecc-1654
         grib_ecc-1671
         grib_ecc-1708
+        grib_ecc-1691
         grib_ecc-1766
-        grib_ecc-1829
-        grib_ecc-2140
         bufr_ecc-1028
-        bufr_ecc-912
         bufr_ecc-1195
         bufr_ecc-1259
         bufr_ecc-1290
         bufr_ecc-1304
         bufr_ecc-1347
         bufr_ecc-1395
-        bufr_ecc-1840
         bufr_json_samples
         bufr_ecc-359
         bufr_ecc-517
-        bufr_ecc-2011
-        bufr_ecc-2153
         grib_efas
         grib_sh_imag
         grib_spectral
         grib_levtype
-        grib2_product_templates
+        grib_typeOfLevel
         grib_grid_unstructured
         grib_grid_lambert_conformal
         grib_grid_polar_stereographic
         grib_grid_healpix
         grib_g1day_of_the_year_date
-        grib_paramid_chemid_split
-        grib_cmp_paramtype
-        grib_cmp_timeSpan
-        grib_stattype
-        grib_ecc-2221
-        grib_ecc-2218
-        grib_ecc-2240
-        grib_ecc-2242
-        grib_ecc-2248
     )
 
     # These tests require data downloads
     # and/or take much longer
     list(APPEND tests_extra
-        error_codes
-        grib_typeOfLevel
-        grib_mtg2_switch
-        grib_timeSpanConcept
-        grib_datasetForLocal
-        grib_isGridded_isSpectral
         grib_data_quality_checks
-        grib_check_message_validity
         grib_update_sections_lengths
         grib_units_bias_factor
         grib_set_large_message_fail
@@ -209,27 +179,19 @@ if( HAVE_BUILD_TOOLS )
         grib_bpv_limit
         grib_complex
         grib_double_cmp
-        grib_paramtypeConcept
-        grib_element
         grib_change_packing
-        grib_complex_spatial_differencing
-        grib_codedValues_as_bytes
         grib_run_length_packing
         grib_grid_space_view
         grib_partial_message
         grib_true_imagery
         grib_headers_only
-        grib_uerra
         grib_unpack_subarray
         grib_count
         grib_clone_headers_only
-        filter_dump_content
         wmo_read_bufr_from_file
         wmo_read_gts_from_file
         wmo_read_any_from_file
-        wmo_read_any_from_file_with_offset
         wmo_read_any_from_stream
-        bufr_edition0
         bufr_templates
         bufr_rdbSubTypes
         bufr_dump_data
@@ -246,7 +208,6 @@ if( HAVE_BUILD_TOOLS )
         bufr_get
         bufr_operators
         bufr_filter_misc
-        bufr_filter_datetime
         bufr_filter_fail
         bufr_filter_extract_subsets
         bufr_filter_extract_datetime
@@ -259,19 +220,13 @@ if( HAVE_BUILD_TOOLS )
         bufr_ls_json
         bufr_change_edition
         bufr_keys_iter
-        bufr_keys_iter_header
         grib_keys_iter
         grib_keys_iter_skip
         grib_geo_iter
-        grib_to_json
-        grib_to_ppm
-        grib_list_keys
-        grib_histogram
         bufr_get_element
         bufr_wmo_tables
         bufr_extract_headers
         extract_offsets
-        bufr_operator_203
         bufr_ecc-147
         bufr_ecc-389
         bufr_ecc-673
@@ -280,6 +235,7 @@ if( HAVE_BUILD_TOOLS )
         bufr_ecc-288
         bufr_ecc-313
         bufr_ecc-616
+        bufr_ecc-680
         bufr_ecc-686
         bufr_ecc-690
         bufr_ecc-379
@@ -294,19 +250,11 @@ if( HAVE_BUILD_TOOLS )
         bufr_ecc-1476
         bufr_ecc-1623
         bufr_ecc-1785
-        bufr_ecc-1958
-        bufr_ecc-1938
-        bufr_ecc-2030
-        bufr_ecc-2037
-        bufr_ecc-2100
-        bufr_ecc-2189
-        grib_488
         grib_ecc-490
         grib_ecc-756
         grib_ecc-806
         grib_ecc-873
         grib_ecc-600
-        grib_ecc-813
         grib_ecc-923
         grib_ecc-979
         grib_ecc-984
@@ -319,32 +267,11 @@ if( HAVE_BUILD_TOOLS )
         grib_ecc-1467
         grib_ecc-1764
         grib_ecc-1792
-        grib_ecc-1806
-        #grib_ecc-1898
-        grib_ecc-1907
-        grib_ecc-1941
-        grib_ecc-1942
-        grib_ecc-1992
-        grib_ecc-2005
-        grib_ecc-2006
-        grib_ecc-2013
-        grib_ecc-2019
-        grib_ecc-2034
-        grib_ecc-2045
-        grib_ecc-2050
-        grib_ecc-2052
-        grib_ecc-2137
-        grib_ecc-2188
-        grib_ecc-2230
-        grib_modelName
         grib_sub_hourly
         grib_set_bytes
         grib_set_force
         bufr_ecc-556
-        codes_assert
         codes_ecc-1698
-        codes_ecc-1929
-        codes_ecc-2192
         codes_get_string
         codes_codetable
         gts_get
@@ -356,6 +283,11 @@ if( HAVE_BUILD_TOOLS )
         hdf5
         taf
         pseudo_diag
+        metar_ls
+        metar_filter
+        metar_get
+        metar_dump
+        metar_compare
         bufr_set
         grib_ieee
         grib1_gds_not_present
@@ -380,7 +312,6 @@ if( HAVE_BUILD_TOOLS )
         grib_nearest_test
         pseudo_budg
         grib_gridType
-        grib_gridSpec
         grib_fieldset
         grib_octahedral
         grib_grid_mercator
@@ -391,12 +322,11 @@ if( HAVE_BUILD_TOOLS )
         grib_bitsPerValue
         grib_get_fail
         grib_missing
-        grib_local_ECMWF
+        grib_local
         grib_step
         grib_set
         grib_set_fail
         grib_iterator
-        grib_iterator_fail
         grib_proj_string
         grib_compare
         grib_copy
@@ -430,9 +360,6 @@ if( HAVE_BUILD_TOOLS )
         list(APPEND tests_extra grib_ecc-1431)
         list(APPEND tests_extra grib_ecc-1433)
     endif()
-    if( ECCODES_INSTALL_EXTRA_TOOLS AND ENABLE_EXTRA_TESTS )
-        list(APPEND tests_extra metar_ls metar_filter metar_get metar_dump metar_compare)
-    endif()
     if( HAVE_FORTRAN AND ENABLE_EXTRA_TESTS )
         list(APPEND tests_extra bufr_dump_encode_fortran)
         list(APPEND tests_extra bufr_dump_decode_fortran)
@@ -459,9 +386,8 @@ if( HAVE_BUILD_TOOLS )
     endforeach()
     ecbuild_add_test( TARGET eccodes_t_grib_check_gaussian_grids
                       TYPE SCRIPT
-                      CONDITION ECCODES_INSTALL_EXTRA_TOOLS AND ENABLE_EXTRA_TESTS
-                      COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_check_gaussian_grids.sh
-                      TEST_DEPENDS eccodes_download_gribs )
+                      CONDITION ECCODES_INSTALL_EXTRA_TOOLS
+                      COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_check_gaussian_grids.sh )
     ecbuild_add_test( TARGET eccodes_t_grib_repair
                       TYPE SCRIPT
                       CONDITION ECCODES_INSTALL_EXTRA_TOOLS AND ENABLE_EXTRA_TESTS
@@ -520,29 +446,29 @@ if( HAVE_BUILD_TOOLS )
                       TEST_DEPENDS eccodes_download_bufrs eccodes_download_bufr_refs )
 
 
-    if( ENABLE_EXTRA_TESTS AND (HAVE_ECCODES_THREADS OR HAVE_ECCODES_OMP_THREADS) )
-        ecbuild_add_executable( TARGET    grib_encode_threads
+    if( ENABLE_EXTRA_TESTS AND HAVE_ECCODES_THREADS )
+        ecbuild_add_executable( TARGET    grib_encode_pthreads
                                 NOINSTALL
-                                SOURCES   grib_encode_threads.cc
+                                SOURCES   grib_encode_pthreads.cc
                                 LIBS      eccodes ${CMAKE_THREAD_LIBS_INIT} )
-        ecbuild_add_test( TARGET eccodes_t_grib_encode_threads
+        ecbuild_add_test( TARGET eccodes_t_grib_encode_pthreads
                           TYPE SCRIPT
-                          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_encode_threads.sh )
+                          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_encode_pthreads.sh )
 
-        foreach( test grib_encode_threads2 grib_threads_ecc-604-encode bufr_encode_threads )
+        foreach( test grib_encode_pthreads2 grib_threads_ecc-604-encode bufr_encode_pthreads )
             ecbuild_add_executable( TARGET    ${test}
                                     NOINSTALL
                                     SOURCES   ${test}.cc
                                     LIBS      eccodes ${CMAKE_THREAD_LIBS_INIT} )
         endforeach()
-        ecbuild_add_test( TARGET eccodes_t_grib_encode_threads2
+        ecbuild_add_test( TARGET eccodes_t_grib_encode_pthreads2
                           TYPE SCRIPT
                           TEST_DEPENDS eccodes_download_gribs
-                          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_encode_threads2.sh )
-        ecbuild_add_test( TARGET eccodes_t_bufr_encode_threads
+                          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_encode_pthreads2.sh )
+        ecbuild_add_test( TARGET eccodes_t_bufr_encode_pthreads
                           TYPE SCRIPT
                           TEST_DEPENDS eccodes_download_bufrs
-                          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/bufr_encode_threads.sh )
+                          COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/bufr_encode_pthreads.sh )
     endif()
 
     if( NOT ECCODES_ON_WINDOWS )
@@ -581,11 +507,6 @@ if( HAVE_BUILD_TOOLS )
                       CONDITION ENABLE_EXTRA_TESTS
                       COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_check_param_concepts.sh )
 
-    ecbuild_add_test( TARGET eccodes_t_grib_check_concept_keys
-                      TYPE SCRIPT
-                      CONDITION ENABLE_EXTRA_TESTS
-                      COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_check_concept_keys.sh )
-
     ecbuild_add_test( TARGET eccodes_t_bufr_split_by_rdbSubtype
                       TYPE SCRIPT
                       CONDITION ENABLE_EXTRA_TESTS AND ECCODES_INSTALL_EXTRA_TOOLS
@@ -597,12 +518,13 @@ if( HAVE_BUILD_TOOLS )
                       CONDITION ECCODES_INSTALL_EXTRA_TOOLS
                       COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/codes_export_resource.sh )
 
-    # Performance test
-    # ecbuild_add_test( TARGET eccodes_t_grib_ecc-386
-    #                  TYPE SCRIPT
-    #                  CONDITION ENABLE_EXTRA_TESTS
-    #                  COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_ecc-386.sh
-    #                  TEST_DEPENDS eccodes_download_gribs )
+
+    # Performance test. Must have -DENABLE_TIMER=ON
+    ecbuild_add_test( TARGET eccodes_t_grib_ecc-386
+                      TYPE SCRIPT
+                      CONDITION ENABLE_EXTRA_TESTS
+                      COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/grib_ecc-386.sh
+                      TEST_DEPENDS eccodes_download_gribs )
 else()
     # No command line tools
     list(APPEND tests_no_tools
@@ -620,16 +542,4 @@ else()
                       COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/${test}.sh )
     endforeach()
 
-endif()
-
-
-if( eccodes_HAVE_ECKIT_GEO AND eccodes_HAVE_GEOGRAPHY )
-    foreach( test
-            grib_from_gridspec
-            grib_to_gridspec )
-        ecbuild_add_test( TARGET eccodes_t_${test}
-                          SOURCES ${test}.cc
-                          LIBS eccodes eckit_geo
-                          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} )
-    endforeach()
 endif()

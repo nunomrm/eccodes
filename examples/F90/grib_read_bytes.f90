@@ -7,13 +7,13 @@
 ! virtue of its status as an intergovernmental organisation nor does it submit to any jurisdiction.
 !
 !
-program read_bytes
+program grib_read_bytes
   use eccodes
   implicit none
   integer :: ifile
   integer :: intsize
   parameter(intsize=10000)
-  character, dimension(intsize) :: bufferChar = ''
+  character, dimension(intsize) :: bufferChar
   character(len=32)             :: input_grib_file = '../../data/v.grib2'
 
   call codes_open_file(ifile, input_grib_file, 'r')

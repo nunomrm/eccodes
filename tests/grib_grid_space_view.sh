@@ -9,10 +9,6 @@
 
 . ./include.ctest.sh
 
-if [ $HAVE_GEOGRAPHY -eq 0 ]; then
-    exit 0
-fi
-
 # Define a common label for all the tmp files
 label="grib_space_view_test"
 tempFilt="temp.${label}.filt"
@@ -41,7 +37,7 @@ EOF
 # Use filter on input to create a new GRIB
 ${tools_dir}/grib_filter -o $tempGrib2 $tempFilt $input
 if [ ! -f "$tempGrib2" ]; then
-   echo 'ERROR: Failed to create output GRIB from filter' >&2
+   echo 'Failed to create output GRIB from filter' >&2
    exit 1
 fi
 # Invoke Geoiterator on the newly created GRIB2 file
@@ -50,14 +46,6 @@ ${tools_dir}/grib_get_data $tempGrib2 > $tempOut
 ${tools_dir}/grib_ls -l 50,0 $tempGrib2
 
 # Invalid cases
-# --------------
-set +e
-${tools_dir}/grib_get_data -s Nx=1 $tempGrib2 > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "Wrong number of points" $tempOut
-
 set +e
 ${tools_dir}/grib_get_data -sNr=missing $tempGrib2 > $tempOut 2>&1
 status=$?
@@ -71,22 +59,6 @@ status=$?
 set -e
 [ $status -ne 0 ]
 grep -q "must be greater than zero" $tempOut
-
-
-set +e
-${tools_dir}/grib_get_data -s latitudeOfSubSatellitePoint=66 $tempGrib2 > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "satellite must be located in the equator plane" $tempOut
-
-
-set +e
-${tools_dir}/grib_get_data -s dx=0 $tempGrib2 > $tempOut 2>&1
-status=$?
-set -e
-[ $status -ne 0 ]
-grep -q "Keys dx and dy must be greater than zero" $tempOut
 
 rm -f $tempGrib2 $tempOut
 

@@ -13,27 +13,25 @@
 
 static void dump_it(grib_handle* h)
 {
-    grib_dump_content(h, stderr, "wmo", 0, nullptr);
+    int dump_flags = GRIB_DUMP_FLAG_CODED | GRIB_DUMP_FLAG_OCTET | GRIB_DUMP_FLAG_VALUES | GRIB_DUMP_FLAG_READ_ONLY;
+    grib_dump_content(h, stderr, "wmo", dump_flags, NULL);
 }
 
-// Lambert conformal conic (edition=1)
-static grib_handle* lamb_conf_grib1()
+// Lambert conformal
+static grib_handle* test0()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
+    size_t outlen = 4;
 
-    size_t outlen  = 0; // test passing in no values
-    double* values = NULL;
-
-    auto* handle   = grib_handle_new_from_samples(nullptr, "GRIB1");
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB1");
     spec.grid_type = GRIB_UTIL_GRID_SPEC_LAMBERT_CONFORMAL;
-    spec.Ni        = 2;
-    spec.Nj        = 2;
-
-    spec.longitudeOfFirstGridPointInDegrees = -1.;
+    spec.Ni = 2;
+    spec.Nj = 2;
 
     // packing_spec.packing_type = GRIB_UTIL_PACKING_TYPE_GRID_SIMPLE;
     // packing_spec.bitsPerValue = 16;
@@ -43,246 +41,193 @@ static grib_handle* lamb_conf_grib1()
     grib_handle* finalh = codes_grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
+    Assert(err == 0);
     return finalh;
 }
 
-// Lambert conformal conic (edition=2)
-static grib_handle* lamb_conf_grib2()
+// Lambert azimuthal
+static grib_handle* test1()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
-    size_t outlen      = 4;
+    size_t outlen = 4;
 
-    auto* handle   = grib_handle_new_from_samples(nullptr, "GRIB2");
-    spec.grid_type = GRIB_UTIL_GRID_SPEC_LAMBERT_CONFORMAL;
-    spec.Ni        = 2;
-    spec.Nj        = 2;
-
-    // Note: For Lambert: In GRIB1 the longitude can be -ve but not in GRIB2.
-    // So codes_grib_util_set_spec should cater for this case
-    spec.longitudeOfFirstGridPointInDegrees = -1.;
-
-    // packing_spec.packing_type = GRIB_UTIL_PACKING_TYPE_GRID_SIMPLE;
-    // packing_spec.bitsPerValue = 16;
-    // packing_spec.accuracy = GRIB_UTIL_ACCURACY_USE_PROVIDED_BITS_PER_VALUES;
-    // packing_spec.packing  = GRIB_UTIL_PACKING_USE_PROVIDED;
-
-    grib_handle* finalh = codes_grib_util_set_spec(
-        handle, &spec, &packing_spec, set_spec_flags,
-        values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
-    return finalh;
-}
-
-// Lambert azimuthal equal area
-static grib_handle* lamb_az()
-{
-    fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
-    int err = 0;
-    grib_util_grid_spec spec = {0,};
-    grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
-    int set_spec_flags = 0;
-    size_t outlen      = 4;
-
-    auto* handle = grib_handle_new_from_samples(nullptr, "GRIB2");
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB2");
     grib_set_long(handle, "tablesVersion", 32);
     spec.grid_type = GRIB_UTIL_GRID_SPEC_LAMBERT_AZIMUTHAL_EQUAL_AREA;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
+    Assert(err == 0);
     return finalh;
 }
 
 // HEALPix
-static grib_handle* healpix()
+static grib_handle* test2()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
-    size_t outlen      = 4;
+    size_t outlen = 4;
 
-    auto* handle   = grib_handle_new_from_samples(nullptr, "GRIB1");
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB1");
     spec.grid_type = GRIB_UTIL_GRID_SPEC_HEALPIX;
-    spec.N         = 2;
+    spec.N = 2;
 
-    packing_spec.packing_type  = GRIB_UTIL_PACKING_TYPE_GRID_SECOND_ORDER;
-    packing_spec.packing       = GRIB_UTIL_PACKING_USE_PROVIDED;
+    packing_spec.packing_type = GRIB_UTIL_PACKING_TYPE_GRID_SECOND_ORDER;
+    packing_spec.packing  = GRIB_UTIL_PACKING_USE_PROVIDED;
     packing_spec.editionNumber = 2;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
+    Assert(err == 0);
     return finalh;
 }
 
 // Spherical harmonics
-static grib_handle* spectral()
+static grib_handle* test3()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
+    double values[4] = {1.1, 2.2};
     int set_spec_flags = 0;
+    size_t outlen = 0;
 
-    size_t outlen  = 0; // test passing in no values
-    double* values = NULL;
-
-    auto* handle    = grib_handle_new_from_samples(nullptr, "sh_pl_grib2");
-    spec.grid_type  = GRIB_UTIL_GRID_SPEC_SH;
+    grib_handle* handle = grib_handle_new_from_samples(0, "sh_pl_grib2");
+    spec.grid_type = GRIB_UTIL_GRID_SPEC_SH;
     spec.truncation = 20;
+    outlen = 2;
 
-    packing_spec.packing_type = GRIB_UTIL_PACKING_TYPE_SPECTRAL_SIMPLE; //must fail
+    packing_spec.packing_type = GRIB_UTIL_PACKING_TYPE_SPECTRAL_SIMPLE;
     packing_spec.bitsPerValue = 16;
-    packing_spec.accuracy     = GRIB_UTIL_ACCURACY_USE_PROVIDED_BITS_PER_VALUES;
-    packing_spec.packing      = GRIB_UTIL_PACKING_USE_PROVIDED;
+    packing_spec.accuracy = GRIB_UTIL_ACCURACY_USE_PROVIDED_BITS_PER_VALUES;
+    packing_spec.packing  = GRIB_UTIL_PACKING_USE_PROVIDED;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err);
-    ECCODES_ASSERT(!finalh);
-
-    return handle;
+    Assert(err == 0);
+    return finalh;
 }
 
 // Polar stereo
-static grib_handle* polar_stereo()
+static grib_handle* test4()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
-    size_t outlen      = 0;
+    size_t outlen = 0;
 
-    auto* handle = grib_handle_new_from_samples(nullptr, "GRIB2");
-    // grib_set_long(handle, "tablesVersion", 32);
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB2");
+    //grib_set_long(handle, "tablesVersion", 32);
     spec.grid_type = GRIB_UTIL_GRID_SPEC_POLAR_STEREOGRAPHIC;
-    outlen         = 4;
-    spec.longitudeOfFirstGridPointInDegrees = -1.;
+    outlen = 4;
 
-    packing_spec.extra_settings_count         = 1;
-    packing_spec.extra_settings[0].type       = GRIB_TYPE_LONG;
-    packing_spec.extra_settings[0].name       = "tablesVersion";
+    packing_spec.extra_settings_count = 1;
+    packing_spec.extra_settings[0].type = GRIB_TYPE_LONG;
+    packing_spec.extra_settings[0].name = "tablesVersion";
     packing_spec.extra_settings[0].long_value = 32;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
+    Assert(err == 0);
     return finalh;
 }
 
 // Regular Gaussian
-static grib_handle* regular_gg()
+static grib_handle* test5()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
-    size_t outlen      = 0;
+    size_t outlen = 0;
 
-    auto* handle   = grib_handle_new_from_samples(nullptr, "GRIB2");
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB2");
     spec.grid_type = GRIB_UTIL_GRID_SPEC_REGULAR_GG;
     spec.Ni = spec.Nj = 2;
-    outlen            = 4;
-    CODES_CHECK(codes_set_long(handle, "shapeOfTheEarth", 5), 0);
+    outlen = 4;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
-
-    long shapeOfTheEarth=-1;
-    CODES_CHECK(codes_get_long(finalh, "shapeOfTheEarth", &shapeOfTheEarth), 0);
-    ECCODES_ASSERT( shapeOfTheEarth == 5 );
-
+    Assert(err == 0);
     return finalh;
 }
 
 // Reduced LL
-static grib_handle* reduced_ll()
+static grib_handle* test6()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
-    size_t outlen      = 0;
+    size_t outlen = 0;
 
-    auto* handle   = grib_handle_new_from_samples(nullptr, "GRIB2");
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB2");
     spec.grid_type = GRIB_UTIL_GRID_SPEC_REDUCED_LL;
-    spec.Nj        = 2;
-    outlen         = 4;
+    spec.Nj = 2;
+    outlen = 4;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
+    Assert(err == 0);
     return finalh;
 }
 
 // Unstructured
-static grib_handle* unstruct()
+static grib_handle* test7()
 {
     fprintf(stderr, "Doing test %s\n-----------------\n", __func__);
     int err = 0;
     grib_util_grid_spec spec = {0,};
     grib_util_packing_spec packing_spec = {0,};
-    double values[4]   = { 1.1, 2.2, 3.3, 0.4 };
+    double values[4] = {1.1, 2.2, 3.3, 0.4};
     int set_spec_flags = 0;
-    size_t outlen      = 4;
+    size_t outlen = 4;
 
-    auto* handle   = grib_handle_new_from_samples(nullptr, "GRIB2");
-    size_t alen = 1000;
-    CODES_CHECK(codes_set_string(handle, "gridType", "unstructured_grid", &alen), 0);
-    CODES_CHECK(codes_set_long(handle, "numberOfGridInReference", 4), 0);
-    CODES_CHECK(codes_set_long(handle, "numberOfGridUsed", 2), 0);
-    CODES_CHECK(codes_set_long(handle, "shapeOfTheEarth", 6), 0);
-
+    grib_handle* handle = grib_handle_new_from_samples(0, "GRIB2");
     spec.grid_type = GRIB_UTIL_GRID_SPEC_UNSTRUCTURED;
 
     grib_handle* finalh = grib_util_set_spec(
         handle, &spec, &packing_spec, set_spec_flags,
         values, outlen, &err);
-    ECCODES_ASSERT(err == 0);
-
-    long numberOfGridInReference=-1, numberOfGridUsed=-1, shapeOfTheEarth=-1;
-    CODES_CHECK(codes_get_long(finalh, "numberOfGridInReference", &numberOfGridInReference), 0);
-    ECCODES_ASSERT( numberOfGridInReference == 4 );
-    CODES_CHECK(codes_get_long(finalh, "numberOfGridUsed", &numberOfGridUsed), 0);
-    ECCODES_ASSERT( numberOfGridUsed == 2 );
-
-    CODES_CHECK(codes_get_long(finalh, "shapeOfTheEarth", &shapeOfTheEarth), 0);
-    ECCODES_ASSERT( shapeOfTheEarth == 6 );
-
+    Assert(err == 0);
     return finalh;
 }
 
 int main()
 {
-    // using test_func = grib_handle* (*)();
-    for (auto func : { lamb_conf_grib1, lamb_conf_grib2, lamb_az, healpix, spectral, polar_stereo, regular_gg, reduced_ll, unstruct }) {
-        auto* result = func();
-        ECCODES_ASSERT(result != nullptr);
+    typedef grib_handle* (*test_func)(void);
+    test_func funcs[] = {test0, test1, test2, test3, test4, test5, test6, test7};
+
+    //grib_handle* (*p[8]) (void) = {test0, test1, test2, test3, test4, test5, test6, test7};
+
+    const size_t num_tests = sizeof(funcs)/sizeof(funcs[0]);
+    for (size_t i = 0; i < num_tests; i++) {
+        grib_handle* result = funcs[i]();
+        Assert(result);
         dump_it(result);
     }
-
     return 0;
 }

@@ -18,6 +18,11 @@
 #include <stdio.h>
 #include "eccodes.h"
 
+static void usage(const char* app)
+{
+    fprintf(stderr, "Usage is: %s input_file ouput_file\n", app);
+}
+
 int main(int argc, char* argv[])
 {
     FILE* in  = NULL;
@@ -31,6 +36,7 @@ int main(int argc, char* argv[])
     int i, err = 0;
 
     if (argc != 3) {
+        usage(argv[0]);
         return 1;
     }
 

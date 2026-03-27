@@ -39,10 +39,13 @@ unsigned char unused(char c)
 
 static int next(FILE* f, char* buf)
 {
-    int c = 0, i = 0;
+    int c;
+    int i = 0;
     while ((c = fgetc(f)) != EOF) {
         if (c == ' ' || c == '\n') {
-            if (i) break;
+            if (i) {
+                break;
+            }
             i++;
         }
         else {
@@ -119,7 +122,7 @@ int main(int argc, char* argv[])
             continue;
         }
 
-        f = fopen(argv[i], "rb");
+        f = fopen(argv[i], "r");
         if (!f) {
             perror(argv[i]);
             exit(1);
@@ -182,7 +185,7 @@ int main(int argc, char* argv[])
                 for (jj = 0; jj < height; jj++) {
                     for (i = 0; i < width; i++) {
                         int m = (i + width / 2) % width + jj * width;
-                        ECCODES_ASSERT(k < count);
+                        Assert(k < count);
                         indices[k++] = m;
                     }
                 }
@@ -223,9 +226,7 @@ int main(int argc, char* argv[])
                     if (v > ucap) {
                         v = ucap;
                     }
-                    double denom = 1;
-                    if (max != min) denom = max - min;
-                    c  = (v - min) * 65535 / denom;
+                    c  = (v - min) * 65535 / (max - min);
                     hh = c >> 8;
                     l  = c & 0xff;
                     printf("%c", hh);
