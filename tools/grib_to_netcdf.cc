@@ -3364,11 +3364,9 @@ static void print_ignored_keys(FILE* f, request* data)
 {
     const char* ignore = NULL;
     int i              = 0;
+    printf("Ignored key(s):");
     while ((ignore = get_value(data, "ignore", i)) != NULL) {
-        if (i == 0) {
-            fprintf(f, "%s: Ignoring key(s): %s", tool_name, ignore);
-        }
-        else {
+        if (i != 0) {
             fprintf(f, ", %s", ignore);
         }
         ++i;
@@ -3885,11 +3883,9 @@ static int get_creation_mode(int option_kind)
 #ifdef NC_NETCDF4
         case NC_FORMAT_NETCDF4:
             creation_mode |= NC_NETCDF4;
-            printf("%s: Creating netCDF-4/HDF5 format.\n", tool_name);
             break;
         case NC_FORMAT_NETCDF4_CLASSIC:
             creation_mode |= NC_NETCDF4 | NC_CLASSIC_MODEL;
-            printf("%s: Creating netCDF-4 classic model file format.\n", tool_name);
             break;
 #else
         case NC_FORMAT_NETCDF4:
@@ -4325,9 +4321,6 @@ int grib_tool_finalise_action(grib_runtime_options* options)
     set_always_a_time(dims, data_r);
 
     /* Create netCDF file */
-
-    printf("%s: Creating netCDF file '%s'\n", tool_name, options->outfile->name);
-    printf("%s: NetCDF library version: %s\n", tool_name, nc_inq_libvers());
 
     creation_mode = get_creation_mode(option_kind);
     stat          = nc_create(options->outfile->name, creation_mode, &ncid);

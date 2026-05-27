@@ -49,7 +49,7 @@ static char argvString[2048] = {0,};
 
 static grib_context* ctx           = NULL;
 //static double global_missing_value = 9.9692099683868690e+36; /* See GRIB-953 */
-static double global_missing_value = 1.0e+20; 
+static double global_missing_value = 1.0e+20;
 /*===============================================================================*/
 /* request from mars client */
 /*===============================================================================*/
@@ -929,7 +929,7 @@ static err handle_to_request(request* r, grib_handle* g, const multio_data* mio_
      Assert(grib_get_long(g, "validityTime", &l ) == 0);
      set_value(r, "validityTime", "%ld", l);
      */
-    
+
 
     len = sizeof(value);
     if (grib_get_string(g, "cfVarName", name, &len) == 0) {
@@ -1249,7 +1249,7 @@ static err to_expand_mem(field* g, const multio_data* mio_data)
 
     static int expand_counter = 0;
     expand_counter++;
-    
+
 
     g->shape = packed_file;  // I've included this myself, but what is the exact reason behind this? We need to read the data somehow
 
@@ -1291,7 +1291,7 @@ static err to_expand_mem(field* g, const multio_data* mio_data)
         long bitmap  = 0;
 
 
-        if ((e = grib_get_size(g->handle, "values", &g->value_count))) { 
+        if ((e = grib_get_size(g->handle, "values", &g->value_count))) {
             grib_context_log(ctx, GRIB_LOG_ERROR, "ecCodes: cannot get number of values: %s", grib_get_error_message(e));
             return e;
         }
@@ -1323,7 +1323,7 @@ static err to_expand_mem(field* g, const multio_data* mio_data)
 #endif
     }
 
-   
+
     g->shape = expand_mem;
     return e;
 }
@@ -1374,7 +1374,7 @@ static err set_field(fieldset* v, field* g, int pos)
 
 static value* clone_one_value(const value* p)
 {
-    value* q = (value*)calloc(sizeof(value), 1);    
+    value* q = (value*)calloc(sizeof(value), 1);
     Assert(q);
     q->next = NULL;
     q->name = grib_context_strdup(ctx, p->name);
@@ -1967,7 +1967,7 @@ static void validation_time(request* r)
     }
     v = julian * 24.0 + fcmonthdays * 24.0 + time / 100.0 + step * 1.0;
     // grib_context_log(ctx, GRIB_LOG_DEBUG, "grib_to_netcdf: date=%ld, julian=%ld, fcmonthdays=%ld, time=%ld, step=%g, validation=%.3f", date, julian, fcmonthdays, time, step, v); // I think this causes segmentation fault
-    set_value(r, "_validation", "%lf", v); 
+    set_value(r, "_validation", "%lf", v);
     set_value(r, "_juliandate", "%ld", julian);
 
     if (!julianrefdate)
@@ -2044,15 +2044,15 @@ char *read_file(const char *filename);
 void set_initial_nc_attributes(cJSON* entry, ncatt_t* att)
 {
     cJSON* short_name_cjson = cJSON_GetObjectItemCaseSensitive(entry, "out_name");
-   
+
 
     att->short_name = strdup(short_name_cjson->valuestring);
 
-    
+
 
     cJSON* standard_name_cjson = cJSON_GetObjectItemCaseSensitive(entry, "standard_name");
     att->standard_name = strdup(standard_name_cjson->valuestring);
-    
+
     cJSON* long_name_cjson = cJSON_GetObjectItemCaseSensitive(entry, "long_name");
     att->long_name = strdup(long_name_cjson->valuestring);
 
@@ -2060,14 +2060,14 @@ void set_initial_nc_attributes(cJSON* entry, ncatt_t* att)
     att->units = strdup(units_cjson->valuestring);
 
 
-    
+
 }
 void overwrite_nc_attributes(ncatt_t* att, const multio_data* mio_data)
 {
     char table[64];
     char EERIE_table[256];
     const char* base_path = getenv("EERIE_TABLES");
-    
+
 
     snprintf(table, sizeof(table), "EERIE_%s.json", mio_data->CMOR_table_);
 
@@ -2085,13 +2085,12 @@ void overwrite_nc_attributes(ncatt_t* att, const multio_data* mio_data)
         return;
     }
 
-    printf("EERIE table read from %s\n", EERIE_table);
     char *json_str = read_file(EERIE_table);
     if (!json_str) {
         printf("Failed to read file\n");
         return;
     }
-    
+
     cJSON *json = cJSON_Parse(json_str);
 
      // Accessing data in JSON
@@ -2135,11 +2134,11 @@ static void find_nc_attributes(const request* subset_r, const request* user_r, n
     }
 
     /* Steps to cmorize for EERIE:
-    
+
     1) Get Netcdf name from Grib ID ( read grib_id - read table - associate name)
-    2) 
-    
-    
+    2)
+
+
     */
 
     j = 0;
@@ -2225,7 +2224,6 @@ static void find_nc_attributes(const request* subset_r, const request* user_r, n
         snprintf(buf, sizeof(buf), "%s_%s", (val ? val : "p"), att->name);
         strcpy(att->name, buf);
     }
-    printf("Overwriting some nc attributes \n");
     overwrite_nc_attributes(att, mio_data);
 }
 
@@ -2764,7 +2762,7 @@ int grib_tool_new_filename_action(const multio_data* mio_data)
 
         printf("\n");
 
-        g->r = new_field_request(r); 
+        g->r = new_field_request(r);
 
         set_field(fs, g, i++); // I think this also gives segmentation fault
 
@@ -2772,7 +2770,7 @@ int grib_tool_new_filename_action(const multio_data* mio_data)
         free_all_requests(r);
         grib_handle_delete(h);
     }
-    
+
     //free(h);
     {
         /* Now do some checks */
@@ -3190,7 +3188,7 @@ double get_conversion(const char* netcdf_name, char cmor_conversion[64]) // Coul
         printf("EERIE CV General attributes path not read from environment variables! \n");
         strncpy(base_path_CV, "/home/maxness/Install_MultIO/sources/Read_JSON/Grib_Netcdf_Conversion.json", sizeof(base_path_CV) - 1);
     }
-    
+
     base_path_CV[sizeof(base_path_CV) - 1] = '\0';                      // Ensuring null termination in char
     printf("EERIE CV General attributes from %s\n", base_path_CV);
     //const char *conversion = "/home/maxness/Install_MultIO/sources/Read_JSON/Grib_Netcdf_Conversion.json";
@@ -3205,7 +3203,7 @@ double get_conversion(const char* netcdf_name, char cmor_conversion[64]) // Coul
         printf("ERROR:: Grib_Netcdf_Conversion.json file not found\n");
     }
     cJSON *json_equi = cJSON_Parse(json_string);
-   
+
     cJSON *equi = cJSON_GetObjectItemCaseSensitive(json_equi, "grib_to_netcdf_equivalence");
     // free(json_equi);
 
@@ -3218,7 +3216,7 @@ double get_conversion(const char* netcdf_name, char cmor_conversion[64]) // Coul
             scale_factor_json = cJSON_GetObjectItemCaseSensitive(entry, "scale_factor");
         }
     }
-    // TODO: Get EERIE table for the structure  
+    // TODO: Get EERIE table for the structure
 
     if (cJSON_IsString(unit_conversion_json) && (unit_conversion_json->valuestring != NULL)) {
         printf("unit_conversion for field '%s' :: '%s'\n", netcdf_name, unit_conversion_json->valuestring);
@@ -3268,7 +3266,7 @@ char* cut_tracking_id(const char* tracking_id, size_t length)
     }
         // Initialize the allocated memory to zero
     memset(result, 0, (base_length + length + 1));
-    
+
     strncpy(result, tracking_id, base_length);
     result[base_length] = '\0';
     return result;
@@ -3320,7 +3318,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
     long ni;
     long nj;
     // TODO: Challenge issue stemming from the modification of fs in get_field!!!
-    field* f = get_field(fs, 0, expand_mem, mio_data); 
+    field* f = get_field(fs, 0, expand_mem, mio_data);
     if ((e = check_grid(f)) != GRIB_SUCCESS) {
         release_field(f);
         return e;
@@ -3475,21 +3473,15 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
 
     char EERIE_table[256] = {0};
     const char* base_path = getenv("EERIE_TABLES");
-    if (base_path != NULL)
+    if (base_path == NULL)
     {
-        sprintf(EERIE_table, "%s/EERIE_%s.json", base_path, mio_data->CMOR_table_);
-        printf("EERIE table read from %s\n", EERIE_table);
-    }
-    else
-    {
-        printf("Environment variable EERIE_TABLES not set! \n");
-        strcpy(EERIE_table, "/home/maxness/Install_MultIO/sources/dreq_tools/Tables/EERIE_Amon.json");
+        strcpy(EERIE_table, "/gpfs/scratch/bsc32/bsc032120/lab/eerie/tools/dreq_tools/Tables/EERIE_Amon.json");
     }
     char *json_str = read_file(EERIE_table);
     if (!json_str) {
         printf("Failed to read file\n");
     }
-    
+
     cJSON *json = cJSON_Parse(json_str);
 
     free(json_str);
@@ -3563,7 +3555,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
         cJSON *entry = NULL;
         int found = 0;
 
-        cJSON_ArrayForEach(entry, variable_entry) 
+        cJSON_ArrayForEach(entry, variable_entry)
         {
             if (strcmp(subsets[i].att.name, entry->string) == 0)
             {
@@ -3581,7 +3573,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
                 stat = nc_put_att_text(ncid, var_id, "comment", strlen(comment), comment);
                 check_err("nc_put_att_text", stat, __LINE__);
 
-                
+
                 /* POSITIVE */
                 cJSON *positive_cjson = cJSON_GetObjectItemCaseSensitive(entry, "positive");
                 const char* positive = positive_cjson->valuestring;
@@ -3606,7 +3598,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
                 stat = nc_put_att_text(ncid, NC_GLOBAL, "frequency", strlen(frequency), frequency);
                 check_err("nc_put_att_text", stat, __LINE__);
 
-                
+
             }
         }
 
@@ -3708,9 +3700,9 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
         stat = nc_put_att_text(ncid, NC_GLOBAL, "table_id", strlen(table_id), table_id);
         check_err("nc_put_att_text", stat, __LINE__);
 
-  
 
-        
+
+
         /* table_date */
         cJSON *table_date_cjson = cJSON_GetObjectItemCaseSensitive(header_attributes, "table_date");
         const char* table_date = table_date_cjson->valuestring;
@@ -3740,7 +3732,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
 
         cJSON *json_CV = cJSON_Parse(json_str_EERIE);
 
-        
+
 
         cJSON *general_attributes_EERIE = cJSON_GetObjectItemCaseSensitive(json_CV, "general_attributes_EERIE");
 
@@ -3776,57 +3768,57 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
 
         /* nominal_resolution */
         cJSON *nominal_resolution_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "nominal_resolution");
-        const char* nominal_resolution = nominal_resolution_cjson->valuestring;               
+        const char* nominal_resolution = nominal_resolution_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "nominal_resolution", strlen(nominal_resolution), nominal_resolution);
         check_err("nc_put_att_text", stat, __LINE__);
 
         /* physics_index */
         cJSON *physics_index_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "physics_index");
-        const char* physics_index = physics_index_cjson->valuestring;                 
+        const char* physics_index = physics_index_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "physics_index", strlen(physics_index), physics_index);
         check_err("nc_put_att_text", stat, __LINE__);
 
         /* realization_index */
         cJSON *realization_index_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "realization_index");
-        const char* realization_index = realization_index_cjson->valuestring;           
+        const char* realization_index = realization_index_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "realization_index", strlen(realization_index), realization_index);
         check_err("nc_put_att_text", stat, __LINE__);
 
 
         /* source */
         cJSON *source_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "source");
-        const char* source = source_cjson->valuestring;                   
+        const char* source = source_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "source", strlen(source), source);
-        check_err("nc_put_att_text", stat, __LINE__);        
+        check_err("nc_put_att_text", stat, __LINE__);
 
         /* source_id */
         cJSON *source_id_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "source_id");
-        const char* source_id = source_id_cjson->valuestring;               
+        const char* source_id = source_id_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "source_id", strlen(source_id), source_id);
-        check_err("nc_put_att_text", stat, __LINE__);  
-        
+        check_err("nc_put_att_text", stat, __LINE__);
+
         /* source_type */
         cJSON *source_type_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "source_type");
-        const char* source_type = source_type_cjson->valuestring;                                 
+        const char* source_type = source_type_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "source_type", strlen(source_type), source_type);
-        check_err("nc_put_att_text", stat, __LINE__);   
+        check_err("nc_put_att_text", stat, __LINE__);
 
         /* sub_experiment */
         cJSON *sub_experiment_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "sub_experiment");
-        const char* sub_experiment = sub_experiment_cjson->valuestring;                                  
+        const char* sub_experiment = sub_experiment_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "sub_experiment", strlen(sub_experiment), sub_experiment);
         check_err("nc_put_att_text", stat, __LINE__);
 
         /* sub_experiment_id */
         cJSON *sub_experiment_id_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "sub_experiment_id");
-        const char* sub_experiment_id = sub_experiment_id_cjson->valuestring;                                 
+        const char* sub_experiment_id = sub_experiment_id_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "sub_experiment_id", strlen(sub_experiment_id), sub_experiment_id);
         check_err("nc_put_att_text", stat, __LINE__);
 
         /* tracking_id */
         size_t length = 37;     // Posterior alphanumerical random number
         cJSON *tracking_id_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "tracking_id");
-        const char* tracking_id = tracking_id_cjson->valuestring;   
+        const char* tracking_id = tracking_id_cjson->valuestring;
         char* cut_id = cut_tracking_id(tracking_id, length);
         char* rnd_tracking_id = generate_random_tracking_id(cut_id, length);
 
@@ -3837,7 +3829,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
 
         /* variant_label */
         cJSON *variant_label_cjson = cJSON_GetObjectItemCaseSensitive(general_attributes_EERIE, "variant_label");
-        const char* variant_label = variant_label_cjson->valuestring; 
+        const char* variant_label = variant_label_cjson->valuestring;
         stat = nc_put_att_text(ncid, NC_GLOBAL, "variant_label", strlen(variant_label), variant_label);
         check_err("nc_put_att_text", stat, __LINE__);
 
@@ -3879,7 +3871,7 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
         cJSON_Delete(json_CV);
         free(json_str_EERIE);
     }
-    
+
     return e;
 }
 
@@ -4194,16 +4186,16 @@ void convert_units(double* vals, size_t len, double* data, const char* name, con
     // nc_type nctype      = g->att.nctype; // Do I need this?
     //netcdf_cmor_conversion* cmor_conversion = (netcdf_cmor_conversion*) malloc(sizeof(netcdf_cmor_conversion));
     char cmor_conversion[64];
-    
+
     double A, B;                            // y = A*d + B   Conversion formula
-    double output_frequency = 3600*24*31; // TODO: Monthly output frequency ?? Will need this from the data 
+    double output_frequency = 3600*24*31; // TODO: Monthly output frequency ?? Will need this from the data
 
     A = get_conversion(name, cmor_conversion);
 
     if (strcmp(cmor_conversion, "vol2flux") == 0)
     {
        A = 1000.0 / (3600 * output_frequency);
-       B = 0.0; 
+       B = 0.0;
     }
     else if (strcmp(cmor_conversion, "scale") == 0)
     {
@@ -4340,7 +4332,7 @@ static int put_data(hypercube* h, int ncid, const char* name, dataset_t* subset,
                 vconverted = (double*)grib_context_malloc(ctx, sizeof(double) * len);    // Do I need a vconverted_length?? Does this have to be englobed in an if statement? Is this recast dangerous?
 
             }
-            
+
             convert_units(vals, len, vconverted, name, mio_data); // Convert values to correct units before scaling
             scale(vconverted, len, vscaled, subset); // Changed from raw vals to vconverted
             //scale(vals, len, vscaled, subset); // Changed from raw vals to vconverted
@@ -4659,14 +4651,12 @@ int grib_tool_finalise_action(const multio_data* mio_data)
 
     const char* outfile = mio_data->write_path;
 
-    
+
     if (fs->count == 0) {
         grib_context_log(ctx, GRIB_LOG_ERROR, "Input does not contain any field. Exiting!");
         return -1;
     }
 
-    
-    printf("%s: Found %d GRIB field.\n", tool_name, fs->count); 
 
 
     if (ctx->debug) {
@@ -4744,7 +4734,7 @@ int grib_tool_finalise_action(const multio_data* mio_data)
     free_all_requests(user_r);
     free_hypercube(dims);
     free_fieldset(fs);
-    free_subsets(subsets, count);  
+    free_subsets(subsets, count);
 
     free_nc_options();
 
@@ -4808,7 +4798,7 @@ int InitializeDataStructure(multio_data *mio_data, grib_handle* h_, int size, co
         printf("Invalid size: %d\n", size);
         return 1;
     }
-       
+
     mio_data->multio_grib_handle = grib_handle_clone(h_);
 
     if (mio_data->multio_grib_handle == NULL)
@@ -4818,7 +4808,7 @@ int InitializeDataStructure(multio_data *mio_data, grib_handle* h_, int size, co
     }
 
 
-    
+
 
     mio_data->n_msg = size;
     mio_data->write_path = path;
@@ -4854,7 +4844,7 @@ int grib_to_netcdf_multio(grib_handle* h_, int size, const char* path, const cha
     InitializeDataStructure(mio_data, h_, size, path, CMOR_table, nc_name);
     e = grib_tool_init();    // Setting default netcdf options (fills user_r variable)
     e = grib_tool_new_filename_action(mio_data);
-    e = grib_tool_finalise_action(mio_data); 
+    e = grib_tool_finalise_action(mio_data);
     FreeDataStructure(mio_data, size);
 
     return e;
