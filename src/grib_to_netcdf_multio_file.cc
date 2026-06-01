@@ -2085,6 +2085,7 @@ void overwrite_nc_attributes(ncatt_t* att, const multio_data* mio_data)
         return;
     }
 
+    //printf("EERIE table read from %s\n", EERIE_table);
     char *json_str = read_file(EERIE_table);
     if (!json_str) {
         printf("Failed to read file\n");
@@ -2224,6 +2225,7 @@ static void find_nc_attributes(const request* subset_r, const request* user_r, n
         snprintf(buf, sizeof(buf), "%s_%s", (val ? val : "p"), att->name);
         strcpy(att->name, buf);
     }
+    //printf("Overwriting some nc attributes \n");
     overwrite_nc_attributes(att, mio_data);
 }
 
@@ -3473,9 +3475,15 @@ static int define_netcdf_dimensions(hypercube* h, fieldset* fs, int ncid, datase
 
     char EERIE_table[256] = {0};
     const char* base_path = getenv("EERIE_TABLES");
-    if (base_path == NULL)
+    if (base_path != NULL)
     {
-        strcpy(EERIE_table, "/gpfs/scratch/bsc32/bsc032120/lab/eerie/tools/dreq_tools/Tables/EERIE_Amon.json");
+        sprintf(EERIE_table, "%s/EERIE_%s.json", base_path, mio_data->CMOR_table_);
+        printf("EERIE table read from %s\n", EERIE_table);
+    }
+    else
+    {
+        printf("Environment variable EERIE_TABLES not set! \n");
+        strcpy(EERIE_table, "/home/maxness/Install_MultIO/sources/dreq_tools/Tables/EERIE_Amon.json");
     }
     char *json_str = read_file(EERIE_table);
     if (!json_str) {
@@ -4657,6 +4665,8 @@ int grib_tool_finalise_action(const multio_data* mio_data)
         return -1;
     }
 
+
+    //printf("%s: Found %d GRIB field.\n", tool_name, fs->count);
 
 
     if (ctx->debug) {

@@ -3364,7 +3364,6 @@ static void print_ignored_keys(FILE* f, request* data)
 {
     const char* ignore = NULL;
     int i              = 0;
-    printf("Ignored key(s):");
     while ((ignore = get_value(data, "ignore", i)) != NULL) {
         if (i != 0) {
             fprintf(f, ", %s", ignore);
@@ -3874,18 +3873,20 @@ static int get_creation_mode(int option_kind)
     int creation_mode = NC_CLOBBER;
     switch (option_kind) {
         case NC_FORMAT_CLASSIC:
-            printf("%s: Creating classic file format.\n", tool_name);
+            //printf("%s: Creating classic file format.\n", tool_name);
             break;
         case NC_FORMAT_64BIT:
             creation_mode |= NC_64BIT_OFFSET;
-            printf("%s: Creating large (64 bit) file format.\n", tool_name);
+            //printf("%s: Creating large (64 bit) file format.\n", tool_name);
             break;
 #ifdef NC_NETCDF4
         case NC_FORMAT_NETCDF4:
             creation_mode |= NC_NETCDF4;
+            //printf("%s: Creating netCDF-4/HDF5 format.\n", tool_name);
             break;
         case NC_FORMAT_NETCDF4_CLASSIC:
             creation_mode |= NC_NETCDF4 | NC_CLASSIC_MODEL;
+            //printf("%s: Creating netCDF-4 classic model file format.\n", tool_name);
             break;
 #else
         case NC_FORMAT_NETCDF4:
@@ -4298,7 +4299,7 @@ int grib_tool_finalise_action(grib_runtime_options* options)
         return -1;
     }
 
-    printf("%s: Found %d GRIB field%s in %d file%s.\n", tool_name, fs->count, fs->count > 1 ? "s" : "", files, files > 1 ? "s" : "");
+    //printf("%s: Found %d GRIB field%s in %d file%s.\n", tool_name, fs->count, fs->count > 1 ? "s" : "", files, files > 1 ? "s" : "");
 
     if (ctx->debug) {
         grib_context_log(ctx, GRIB_LOG_INFO, "Request representing %d fields ", fs->count);
@@ -4321,6 +4322,9 @@ int grib_tool_finalise_action(grib_runtime_options* options)
     set_always_a_time(dims, data_r);
 
     /* Create netCDF file */
+
+    //printf("%s: Creating netCDF file '%s'\n", tool_name, options->outfile->name);
+    //printf("%s: NetCDF library version: %s\n", tool_name, nc_inq_libvers());
 
     creation_mode = get_creation_mode(option_kind);
     stat          = nc_create(options->outfile->name, creation_mode, &ncid);
